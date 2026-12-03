@@ -21,6 +21,12 @@ return [
     'driver' => env('SESSION_DRIVER', 'database'),
 
     /*
+    | Session payload serialization. "json" avoids PHP object deserialization.
+    */
+
+    'serialization' => 'json',
+
+    /*
     |--------------------------------------------------------------------------
     | Session Lifetime
     |--------------------------------------------------------------------------

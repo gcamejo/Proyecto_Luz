@@ -1,6 +1,6 @@
 # Guía vigente de producción — Un Toque de Luz
 
-Actualizada: 2026-10-23. API Laravel 12 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Las notas anteriores se consideran históricas y no deben usarse para desplegar.
+Actualizada: 2026-12-03. API Laravel 13.45 / PHP 8.3 (rama `upgrade/laravel-13`; estado previo en la etiqueta `laravel12-final`); frontend React/Vite. Esta es la única guía operativa vigente. Las notas anteriores se consideran históricas y no deben usarse para desplegar.
 
 ## Entorno y configuración
 
@@ -10,6 +10,8 @@ Actualizada: 2026-10-23. API Laravel 12 / PHP 8.3; frontend React/Vite. Esta es 
 - Zona horaria: `America/Argentina/Buenos_Aires` en ambos ejemplos y en PHPUnit. Las reglas de 24 horas, cambio de mes, último día del mes, medianoche local y resumen de pagos tienen tests en esa zona.
 - Producción: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=daily`, `LOG_DAYS=7`, `LOG_LEVEL=warning`.
 - Cache/sesión/cola: `CACHE_STORE=file`, `SESSION_DRIVER=file`, `QUEUE_CONNECTION=sync`.
+- Laravel 13 deja de derivar prefijos con guion bajo: `CACHE_PREFIX` y `SESSION_COOKIE` quedan fijados en `.env.example` y `.env.production.example` (en producción: `un_toque_de_luz_api_cache_` y `un_toque_de_luz_api_session`). Copiarlos al `.env` privado; si faltan, se usan los defaults nuevos (`-cache-`, `-session`).
+- Endurecimiento: `config/cache.php` define `serializable_classes=false` y `config/session.php` define `serialization=json`. La app no guarda objetos en caché ni en sesión.
 - Sanctum: emisión y expiración global a 30 días (`SANCTUM_TOKEN_TTL_MINUTES=43200`, `SANCTUM_EXPIRATION_MINUTES=43200`). Los tokens legacy con más de 30 días requieren nuevo login tras habilitar el límite global.
 - Resend: `RESEND_VERIFY_SSL=true` en producción; el código solo permite omitir verificación TLS cuando `APP_ENV=local`. Configurar API key/remitente únicamente en el `.env` privado.
 - Protección: límites probados para login, registro, cambio de contraseña, actividades públicas y ciclos públicos; cualquier exceso responde 429.
@@ -158,16 +160,36 @@ Conservar el ZIP del release anterior y el backup previo de base hasta completar
 
 ## Total real de tests
 
-| Suite/verificación | Resultado verificado en esta sesión |
-|---|---:|
-| Laravel SQLite (`php artisan test --compact`) | 109 aprobados, 706 assertions, 2 omitidos |
-| Frontend (`npm test`) | 22 aprobados, 0 fallidos |
-| Frontend (`npm run build`) | Correcto |
-| Gate (`npm run check:legal`) | 10 marcadores pendientes; sin discrepancia de versión/fecha |
-| `deploy/build-release.ps1` | Sintaxis PowerShell válida; no ejecutado, pendiente de revisión del usuario |
-| MariaDB 10.4 scratch | La migración de consentimiento se probó antes: `user_id INT(11)`, FK sin cascade, índice único `(user_id,tipo,version)`, sin IP; scratch eliminado. No se volvió a ejecutar la suite completa en MySQL en esta sesión. |
+Migración 12 → 13 (2026-12-03). Total real actual de la suite Laravel: **112 tests = 110 aprobados + 2 omitidos** (714 assertions). Los 2 omitidos son las pruebas de concurrencia contra MySQL, que solo corren con sus guardas.
 
-No se leyó ni modificó la base real ni un `.env` privado; PHPUnit usa SQLite `:memory:`. El gate leyó el `.env.production.example` versionado, no el `.env.production` local. Composer/npm audit y la validación Linux de la tabla histórica siguiente no se repitieron en esta sesión.
+| Verificación | Antes (Laravel 12.70 / PHPUnit 11.5) | Después (Laravel 13.45 / PHPUnit 12.5) |
+|---|---:|---:|
+| Laravel SQLite (`php artisan test`) | 110 aprobados, 2 omitidos, 714 assertions | 110 aprobados, 2 omitidos, 714 assertions |
+| Concurrencia cupos y pagos (MySQL, con guardas y backup) | No medido | 2 aprobados, 17 assertions; 0 filas residuales |
+| Frontend (`npm test`) | No medido | 24 aprobados, 0 fallidos |
+| Frontend (`npm run build`) | No medido | Correcto |
+| `composer audit` | No medido | 0 advisories |
+| `composer validate --strict` | No medido | Válido |
+| Rutas (`route:list`) | 74 | 74; solo cambia la acción de `GET /up` (de `Closure` a `HealthCheck`) |
+| Comandos propios (`booking:expire-credits`) | Registrado | Registrado |
+
+Los 112 métodos de test coinciden con la línea base; no había anotaciones `@test` ni `@dataProvider` que migrar a atributos. Las cifras de 109/706 y 22 de la guía anterior eran anteriores a estos cambios y quedan reemplazadas.
+
+Cambios de dependencias: `laravel/framework` 12.70 → 13.45, `laravel/tinker` 2.11 → 3.2 (movido a `require-dev`), `phpunit/phpunit` 11.5 → 12.5, `laravel/sanctum` 4.3 → 4.5, `laravel/pail` 1.2 → 1.3 y la familia `sebastian/*`. `guzzlehttp/guzzle` se fijó en `^7.8.2` (7.17.2); Guzzle 8 queda como mejora aparte. `config.platform.php` sigue en 8.3.0.
+
+Validación en MySQL: el esquema de `migrate:fresh --seed` en una base descartable coincide con la base real, salvo 3 tablas heredadas (`users`, `password_resets`, `failed_jobs`) que ya no tienen migración en el repo. La base descartable se eliminó. Se hizo un backup previo (`backups/`, ignorado por git).
+
+Los tests de concurrencia ahora borran también `consentimientos` del fixture y cuentan esa tabla en la verificación de filas.
+
+No se leyó ni modificó un `.env` privado. `vendor` con `--no-dev` se verificó en una copia temporal con PHP 8.3.35 (76 paquetes, sin herramientas de desarrollo ni `laravel/tinker`, que pasó a `require-dev`; en el hosting ya no existe `php artisan tinker`); `deploy/build-release.ps1` completo todavía no se ejecutó (ver pendientes). La validación Linux de la tabla histórica siguiente no se repitió.
+
+### Pendientes tras la migración
+
+- Crear `React.js/un_toque_de_luz/.env.production` local y ejecutar `deploy/build-release.ps1` (el gate legal sigue con marcadores pendientes).
+- Copiar `CACHE_PREFIX` y `SESSION_COOKIE` al `.env` privado local y del hosting.
+- Decidir si se adopta Guzzle 8 y si se corrige el estilo que reporta `pint --test` en código anterior.
+- Opcional: retirar las tablas heredadas `users`, `password_resets` y `failed_jobs` de la base local.
+- Ejecutar la validación Linux y los upgrades del frontend indicados en la auditoría.
 
 ### Auditorías históricas (no repetidas)
 

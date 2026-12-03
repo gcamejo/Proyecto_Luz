@@ -248,6 +248,7 @@ class BookingCapacityConcurrencyTest extends TestCase
     {
         return [
             'yoguinis',
+            'consentimientos',
             'horarios',
             'ciclos',
             'ciclo_horarios',
@@ -385,6 +386,7 @@ class BookingCapacityConcurrencyTest extends TestCase
             $connection->table('horarios')->where('id', $this->scheduleId)->delete();
         }
         if ($this->userIds) {
+            $connection->table('consentimientos')->whereIn('user_id', $this->userIds)->delete();
             $connection->table('yoguinis')->whereIn('id', $this->userIds)->delete();
         }
 

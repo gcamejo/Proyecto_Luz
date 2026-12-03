@@ -200,7 +200,7 @@ class PaymentConcurrencyTest extends TestCase
 
     private function countedTables()
     {
-        return ['yoguinis', 'cargos', 'pagos', 'pago_aplicaciones'];
+        return ['yoguinis', 'consentimientos', 'cargos', 'pagos', 'pago_aplicaciones'];
     }
 
     private function tableCounts()
@@ -287,6 +287,7 @@ class PaymentConcurrencyTest extends TestCase
             $connection->table('cargos')->whereIn('id', $this->chargeIds)->delete();
         }
         if ($this->userId) {
+            $connection->table('consentimientos')->where('user_id', $this->userId)->delete();
             $connection->table('yoguinis')->where('id', $this->userId)->delete();
         }
 

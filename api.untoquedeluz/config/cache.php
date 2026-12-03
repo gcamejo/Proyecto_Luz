@@ -105,4 +105,11 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache_'),
 
+    /*
+    | Classes allowed to be unserialized from cache. false blocks all objects,
+    | which hardens against deserialization gadget chains if APP_KEY leaks.
+    */
+
+    'serializable_classes' => false,
+
 ];

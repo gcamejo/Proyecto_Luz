@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import { BsEnvelope, BsFacebook, BsGeoAlt, BsInstagram, BsWhatsapp } from 'react-icons/bs'
 import { getWhatsAppLinkProps } from '../utils/whatsappLink'
 
@@ -36,8 +37,17 @@ const Footer = () => {
       <div className='site-footer-main'>
         <div className='site-footer-brand'>
           <p className='site-footer-brand-name'>Un toque de Luz</p>
-          <p>Un espacio para respirar, moverte y volver a vos.</p>
+          <p>Bienestar para vos y luz para tus encuentros.</p>
         </div>
+
+        <section className='site-footer-group' aria-labelledby='footer-proposals-title'>
+          <h2 id='footer-proposals-title'>Nuestras propuestas</h2>
+          <nav className='site-footer-proposals' aria-label='Nuestras propuestas'>
+            <Link to='/comenzar-yoga'>Yoga y bienestar</Link>
+            <Link to='/actividades'>Actividades</Link>
+            <Link to='/muebles-led'>Muebles LED para eventos</Link>
+          </nav>
+        </section>
 
         {hasContact && (
           <section className='site-footer-group' aria-labelledby='footer-contact-title'>

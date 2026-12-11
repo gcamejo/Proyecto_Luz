@@ -64,7 +64,8 @@ footer {
 }
 
 .site-footer-contact-list,
-.site-footer-socials {
+.site-footer-socials,
+.site-footer-proposals {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -93,13 +94,19 @@ footer {
 
 .site-footer-contact-list a,
 .site-footer-socials a,
+.site-footer-proposals a,
 .footer-legal-links a {
-  color: inherit;
+  color: #f7f3e9;
   text-underline-offset: 4px;
+}
+
+.site-footer-proposals a {
+  font-size: 14px;
 }
 
 .site-footer-contact-list a:hover,
 .site-footer-socials a:hover,
+.site-footer-proposals a:hover,
 .footer-legal-links a:hover {
   color: #f3d4a3;
 }

@@ -72,7 +72,13 @@ return (
                   <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/">Inicio</NavLink>
                 </li>
                 <li className="nav-item">
+                  <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/comenzar-yoga">Yoga y bienestar</NavLink>
+                </li>
+                <li className="nav-item">
                   <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/actividades">Actividades</NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/muebles-led">Muebles LED</NavLink>
                 </li>
                 {user ? <NavbarUser/> : <li></li>}
                 {admin ? <NavbarAdmin/> : <li></li>}

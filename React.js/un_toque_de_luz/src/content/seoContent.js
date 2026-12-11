@@ -1,12 +1,16 @@
 export const seoContent = {
   siteName: 'Un toque de Luz',
   locale: 'es_AR',
-  defaultDescription: 'Un toque de Luz: yoga, constelaciones, cuencoterapia con cuencos y respiraciones conscientes. Conocé las actividades y reservá tu lugar.',
-  keywords: 'yoga, constelaciones, cuencos, cuencoterapia, respiraciones, bienestar',
+  defaultDescription: 'Un toque de Luz: yoga, bienestar y muebles LED para eventos. Descubrí nuestras propuestas.',
+  keywords: 'yoga, constelaciones, cuencos, cuencoterapia, respiraciones, bienestar, muebles LED, eventos',
   routes: {
     '/': {
-      title: 'Yoga, constelaciones, cuencos y respiraciones | Un toque de Luz',
-      description: 'Clases de yoga, constelaciones, cuencoterapia con cuencos y respiraciones conscientes para volver a vos. Conocé nuestras prácticas.',
+      title: 'Yoga, bienestar y muebles LED para eventos | Un toque de Luz',
+      description: 'Yoga, constelaciones, cuencos y respiraciones para volver a vos; muebles LED para acompañar tus eventos.',
+    },
+    '/muebles-led': {
+      title: 'Muebles LED para eventos | Un toque de Luz',
+      description: 'Descubrí la propuesta de muebles LED para eventos y consultá por el catálogo y sus posibilidades.',
     },
     '/comenzar-yoga': {
       title: 'Comenzar yoga: ciclos de clases y horarios | Un toque de Luz',

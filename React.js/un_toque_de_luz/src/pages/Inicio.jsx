@@ -1,25 +1,39 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import '../Styles/Inicio.css'
-import { yogaPageContent } from '../content/yogaPageContent'
 
 const Inicio = () => {
   return (
     <div className="inicio-page">
       <section className="inicio-hero">
         <div className="inicio-hero-content">
-          <p className="inicio-eyebrow">Yoga · constelaciones · cuencos · respiraciones</p>
-          <h1>Un toque de Luz para volver a vos.</h1>
+          <p className="inicio-eyebrow">Bienestar · encuentros · luz</p>
+          <h1>Un toque de Luz para cada momento.</h1>
           <p className="inicio-intro">
-            Un espacio para respirar, moverte y encontrar un momento de calma en medio de la rutina.
+            Dos maneras de conectar: prácticas para volver a vos y luz para acompañar tus encuentros.
           </p>
-          <div className="inicio-actions">
-            <Link className="inicio-button inicio-button-primary" to="/comenzar-yoga">{yogaPageContent.homeCta}</Link>
-            <Link className="inicio-button inicio-button-secondary" to="/actividades">Conocé las actividades</Link>
-            <Link className="inicio-button inicio-button-secondary" to="/login">Ingresar</Link>
-          </div>
         </div>
-        <span className="inicio-hero-caption">Un lugar para hacer una pausa</span>
+      </section>
+
+      <section className="inicio-propuestas" aria-labelledby="propuestas-title">
+        <div className="inicio-section-heading">
+          <p className="inicio-eyebrow">Elegí tu camino</p>
+          <h2 id="propuestas-title">Una misma luz, dos propuestas</h2>
+        </div>
+        <div className="inicio-propuestas-grid">
+          <article className="inicio-propuesta inicio-propuesta-bienestar">
+            <p className="inicio-propuesta-number">01 / Bienestar</p>
+            <h3>Yoga y bienestar</h3>
+            <p>Un espacio para respirar, moverte y hacer una pausa.</p>
+            <Link className="inicio-propuesta-link" to="/comenzar-yoga">Explorar yoga y bienestar <span aria-hidden="true">→</span></Link>
+          </article>
+          <article className="inicio-propuesta inicio-propuesta-led">
+            <p className="inicio-propuesta-number">02 / Eventos</p>
+            <h3>Muebles LED para eventos</h3>
+            <p>Una propuesta luminosa para acompañar tus encuentros.</p>
+            <Link className="inicio-propuesta-link" to="/muebles-led">Explorar muebles LED <span aria-hidden="true">→</span></Link>
+          </article>
+        </div>
       </section>
 
       <section className="inicio-practicas" aria-labelledby="practicas-title">

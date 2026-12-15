@@ -16,7 +16,7 @@
   align-items: center;
   padding: 64px max(8vw, 28px);
   color: #fffdf5;
-  background: linear-gradient(90deg, rgba(21, 43, 34, .86), rgba(21, 43, 34, .38)), url('/img/ActiYoga.jpg') center 44% / cover;
+  background: linear-gradient(90deg, rgba(21, 43, 34, .86), rgba(21, 43, 34, .38)), url('/imagenes-sitio/yoga/principal.jpg') center 44% / cover;
 }
 
 .yoga-program-hero-content { max-width: 680px; }
@@ -78,6 +78,17 @@
   font-size: 14px;
   text-underline-offset: 4px;
 }
+
+.yoga-program-legal-links {
+  position: absolute;
+  bottom: 26px;
+  left: max(8vw, 28px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font: 14px 'Trebuchet MS', sans-serif;
+}
+.yoga-program-legal-links a { color: #fffdf5; text-underline-offset: 4px; }
 
 .yoga-program-about {
   display: grid;
@@ -144,13 +155,30 @@
 .yoga-program-message-error { color: #8b342b; }
 .yoga-program-close { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; padding: 42px 24px; }
 
+.yoga-practicas { max-width: 1240px; margin: 0 auto; padding: 76px 36px; }
+.yoga-practicas-heading { max-width: 620px; margin-bottom: 32px; }
+.yoga-practicas-heading h2 { margin: 0 0 12px; font-size: 34px; font-weight: 400; }
+.yoga-practicas-heading > p:last-child,
+.yoga-practica p { color: var(--yoga-muted); font: 15px/1.6 'Trebuchet MS', sans-serif; }
+.yoga-practicas-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.yoga-practica { overflow: hidden; background: #fff; }
+.yoga-practica img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.yoga-practica div { padding: 18px 20px; }
+.yoga-practica h3 { margin: 0 0 8px; font-size: 23px; font-weight: 400; }
+.yoga-practica p { margin: 0; font-size: 14px; }
+.yoga-practicas-link { display: inline-block; margin-top: 28px; }
+
 @media (max-width: 760px) {
-  .yoga-program-hero { min-height: 410px; padding: 52px 26px 72px; background-position: 58% center; }
+  .yoga-program-hero { min-height: 410px; padding: 52px 26px 110px; background-position: 58% center; }
   .yoga-program-hero h1 { font-size: 42px; }
+  .yoga-program-back { right: 26px; bottom: 56px; }
+  .yoga-program-legal-links { right: 26px; bottom: 20px; left: 26px; }
   .yoga-program-about { grid-template-columns: 1fr; gap: 38px; padding: 54px 24px; }
   .yoga-program-cycles { padding: 52px 20px; }
   .yoga-program-cycles-heading { align-items: start; flex-direction: column; }
   .yoga-cycle-heading { flex-direction: column; }
+  .yoga-practicas { padding: 54px 24px; }
+  .yoga-practicas-grid { grid-template-columns: 1fr; gap: 18px; }
 }
 
 @media (max-width: 420px) {

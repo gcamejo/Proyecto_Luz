@@ -15,7 +15,7 @@ test('public navigation, route and sitemap connect both proposals', () => {
   const footer = read('src/components/Footer.jsx')
   assert.match(app, /path="\/muebles-led" element={<MueblesLed\/>}/)
   for (const source of [home, nav, footer]) {
-    assert.match(source, /\/comenzar-yoga/)
+    assert.match(source, /\/inicio-yoga/)
     assert.match(source, /\/muebles-led/)
   }
   assert.match(read('public/sitemap.xml'), /https:\/\/untoquedeluz\.com\.ar\/muebles-led/)

@@ -61,14 +61,14 @@ test('legal content keeps one versioned source and is explicitly marked as draft
   assert.ok(legalContent.terminos.sections.length > 0)
 })
 
-test('home practice titles overlay photos and footer contact details are environment-configurable', () => {
+test('yoga practices retain photos and footer contact details are environment-configurable', () => {
   const frontendRoot = new URL('../src/', import.meta.url)
-  const home = readFileSync(new URL('pages/Inicio.jsx', frontendRoot), 'utf8')
-  const homeStyles = readFileSync(new URL('Styles/Inicio.css', frontendRoot), 'utf8')
+  const yoga = readFileSync(new URL('pages/YogaProgram.jsx', frontendRoot), 'utf8')
+  const yogaStyles = readFileSync(new URL('Styles/YogaProgram.css', frontendRoot), 'utf8')
   const footer = readFileSync(new URL('components/Footer.jsx', frontendRoot), 'utf8')
 
-  assert.match(home, /className="inicio-actividad-imagen"/)
-  assert.match(homeStyles, /\.inicio-actividad-imagen h3/)
+  assert.match(yoga, /className="yoga-practica"/)
+  assert.match(yogaStyles, /\.yoga-practica img/)
   assert.match(footer, /VITE_STUDIO_ADDRESS/)
   assert.match(footer, /VITE_GOOGLE_MAPS_URL/)
   assert.match(footer, /VITE_CONTACT_EMAIL/)

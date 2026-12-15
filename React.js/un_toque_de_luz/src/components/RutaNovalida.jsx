@@ -12,7 +12,7 @@ const RutaNovalida = () => {
       <div className='route-not-found-identity'>
         <span className='route-not-found-code'>404</span>
         <div className='route-not-found-brand'>
-          <img src='/img/logo_principal.jpg' alt='' width='56' height='56' />
+          <img src='/imagenes-sitio/compartidas/logo_principal.jpg' alt='' width='56' height='56' />
           <span>Un toque de Luz</span>
         </div>
       </div>

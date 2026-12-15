@@ -43,7 +43,7 @@ const Footer = () => {
         <section className='site-footer-group' aria-labelledby='footer-proposals-title'>
           <h2 id='footer-proposals-title'>Nuestras propuestas</h2>
           <nav className='site-footer-proposals' aria-label='Nuestras propuestas'>
-            <Link to='/comenzar-yoga'>Yoga y bienestar</Link>
+            <Link to='/inicio-yoga'>Yoga y bienestar</Link>
             <Link to='/actividades'>Actividades</Link>
             <Link to='/muebles-led'>Muebles LED para eventos</Link>
           </nav>

@@ -117,10 +117,35 @@ const YogaProgram = () => {
         </div>
       </section>
 
+      <section className="yoga-practicas" aria-labelledby="practicas-title">
+        <div className="yoga-practicas-heading">
+          <p className="yoga-program-section-eyebrow">Encontrá tu momento</p>
+          <h2 id="practicas-title">Más prácticas para sentirte bien</h2>
+          <p>Explorá propuestas que invitan a bajar el ritmo y conectar con el presente.</p>
+        </div>
+        <div className="yoga-practicas-grid">
+          <article className="yoga-practica">
+            <img src="/imagenes-sitio/yoga/Constelaciones4.jpg" alt="" />
+            <div><h3>Constelaciones</h3><p>Un espacio de escucha para mirar tus vínculos desde otra perspectiva.</p></div>
+          </article>
+          <article className="yoga-practica">
+            <img src="/imagenes-sitio/yoga/CuencoAgua.png" alt="" />
+            <div><h3>Sonido y pausa</h3><p>Regalate un momento de quietud y atención plena.</p></div>
+          </article>
+          <article className="yoga-practica">
+            <img src="/imagenes-sitio/yoga/Cuencoterapia4.jpg" alt="" />
+            <div><h3>Cuencoterapia</h3><p>Dejá que el sonido acompañe un descanso profundo y reparador.</p></div>
+          </article>
+        </div>
+        <Link className="yoga-program-back-inline yoga-practicas-link" to="/actividades">Ver todas las actividades <span aria-hidden="true">→</span></Link>
+      </section>
+
       <section className="yoga-program-close">
         <Link className="yoga-program-button yoga-program-button-primary" to={actionTarget}>
           {token ? content.primaryActionBooking : content.primaryActionRegister}
         </Link>
+        <Link className="yoga-program-back-inline" to="/actividades">Elegí una actividad</Link>
+        {!token && <Link className="yoga-program-back-inline" to="/login">Ingresá a tu cuenta</Link>}
         <Link className="yoga-program-back-inline" to="/">{content.backHome}</Link>
       </section>
     </div>

@@ -38,7 +38,7 @@ const LegalPage = () => {
 
         <footer className='legal-document-footer'>
           <button type='button' onClick={() => window.print()}>Imprimir</button>
-          <Link to='/comenzar-yoga'>Volver a Yoga</Link>
+          <Link to='/inicio-yoga'>Volver a Yoga</Link>
         </footer>
       </article>
     </div>

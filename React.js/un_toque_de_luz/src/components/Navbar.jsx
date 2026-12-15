@@ -60,7 +60,7 @@ return (
     <nav className="navbar navbar-expand-lg site-navbar">
         <div className="container-fluid">
               <Link className="navbar-brand site-nav-identity" to="/" aria-label="Un toque de luz, inicio">
-                <img src="/img/logo_principal.jpg" alt="" width="48" height="48" />
+                <img src="/imagenes-sitio/compartidas/logo_principal.jpg" alt="" width="48" height="48" />
                 <span>Un toque de Luz</span>
               </Link>
           <button className="navbar-toggler site-nav-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir navegación">
@@ -72,7 +72,7 @@ return (
                   <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/">Inicio</NavLink>
                 </li>
                 <li className="nav-item">
-                  <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/comenzar-yoga">Yoga y bienestar</NavLink>
+                  <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/inicio-yoga">Yoga y bienestar</NavLink>
                 </li>
                 <li className="nav-item">
                   <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/actividades">Actividades</NavLink>

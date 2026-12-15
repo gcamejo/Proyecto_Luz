@@ -6,20 +6,24 @@ export const seoContent = {
   routes: {
     '/': {
       title: 'Yoga, bienestar y muebles LED para eventos | Un toque de Luz',
-      description: 'Yoga, constelaciones, cuencos y respiraciones para volver a vos; muebles LED para acompañar tus eventos.',
+      description: 'Descubrí nuestras dos propuestas: yoga y bienestar para volver a vos, y muebles LED para tus eventos.',
     },
     '/muebles-led': {
       title: 'Muebles LED para eventos | Un toque de Luz',
       description: 'Descubrí la propuesta de muebles LED para eventos y consultá por el catálogo y sus posibilidades.',
     },
+    '/inicio-yoga': {
+      title: 'Yoga y bienestar | Un toque de Luz',
+      description: 'Encontrá un espacio para respirar y conectar con vos a través de yoga, constelaciones y cuencoterapia.',
+    },
     '/comenzar-yoga': {
       title: 'Comenzar yoga: ciclos de clases y horarios | Un toque de Luz',
-      description: 'Empezá yoga en grupo. Mirá los ciclos vigentes, días, horarios y lugares disponibles, y reservá tu clase.',
+      description: 'Empezá yoga en grupo y descubrí propuestas de bienestar como constelaciones y cuencos. Consultá ciclos y horarios.',
     },
     '/yoga': {
       canonicalPath: '/comenzar-yoga',
       title: 'Comenzar yoga: ciclos de clases y horarios | Un toque de Luz',
-      description: 'Empezá yoga en grupo. Mirá los ciclos vigentes, días, horarios y lugares disponibles, y reservá tu clase.',
+      description: 'Empezá yoga en grupo y descubrí propuestas de bienestar como constelaciones y cuencos. Consultá ciclos y horarios.',
     },
     '/actividades': {
       title: 'Actividades: yoga, constelaciones, cuencos y respiraciones | Un toque de Luz',

@@ -18,7 +18,7 @@ Actualizada: 2026-12-03. API Laravel 13.45 / PHP 8.3 (rama `upgrade/laravel-13`;
 
 ## Release sin SSH
 
-El generador está en [deploy/build-release.ps1](deploy/build-release.ps1). **No se ejecutó**: primero revisar ese archivo y completar las decisiones legales listadas abajo. Requiere PHP 8.3, Composer, Node/npm y `React.js/un_toque_de_luz/.env.production` local. Verifica que `VITE_API_URL` use HTTPS y que `VITE_WHATSAPP_NUMBER` sea numérico, sin mostrar sus valores. El gate legal compara frontend, config Laravel staged y `.env.production.example` versionado de API; no lee el `.env.production` local para ese chequeo. El `.env` privado de API tampoco entra al ZIP ni se inspecciona; al configurarlo en hosting, mantener `LEGAL_POLICY_VERSION` y `LEGAL_POLICY_UPDATED_AT` alineados con el ejemplo versionado. Ante fallo elimina solo el directorio de release parcial creado por esa ejecución y restaura las variables de entorno temporales del checker. Produce dos ZIP bajo `release/`, ignora env/tests/node_modules/logs/dumps y vuelve a inspeccionar los ZIP para rechazar archivos privados.
+El generador está en [deploy/build-release.ps1](deploy/build-release.ps1). El release completo **no se ejecutó**: primero revisar ese archivo y completar las decisiones legales listadas abajo. Requiere PHP 8.3, Composer, Node/npm y `React.js/un_toque_de_luz/.env.production` local. Verifica que `VITE_API_URL` use HTTPS y que `VITE_WHATSAPP_NUMBER` sea numérico, sin mostrar sus valores. El gate legal compara frontend, config Laravel staged y `.env.production.example` versionado de API; no lee el `.env.production` local para ese chequeo. El `.env` privado de API tampoco entra al ZIP ni se inspecciona; al configurarlo en hosting, mantener `LEGAL_POLICY_VERSION` y `LEGAL_POLICY_UPDATED_AT` alineados con el ejemplo versionado. Ante fallo elimina solo el directorio de release parcial creado por esa ejecución y restaura las variables de entorno temporales del checker. Produce tres ZIP bajo `release/`: API, frontend sin `imagenes-sitio/`, e imágenes iniciales; ignora env/tests/node_modules/logs/dumps y vuelve a inspeccionar los ZIP para rechazar archivos privados.
 
 Secuencia sugerida después de revisar el script:
 
@@ -26,7 +26,7 @@ Secuencia sugerida después de revisar el script:
 2. Crear el `.env` de producción desde `api.untoquedeluz/.env.production.example` en el administrador de archivos del hosting. Completar credenciales, `APP_KEY`, `TRUSTED_PROXIES` solo si corresponde, y variables privadas de Resend. No subir ningún `.env`.
 3. Crear una base vacía con phpMyAdmin. Importar el volcado verificado descrito abajo.
 4. Subir el ZIP de API fuera de la carpeta pública y extraerlo. Configurar el subdominio API con document root en la carpeta `public` de ese release.
-5. Subir el ZIP de frontend y extraer su contenido en el document root de `untoquedeluz.com.ar`.
+5. Subir el ZIP de frontend y extraer su contenido en el document root de `untoquedeluz.com.ar`. En una instalación nueva, extraer también el ZIP de imágenes iniciales allí, para crear `imagenes-sitio/`; seguir las precauciones de actualización de la sección siguiente.
 6. Activar SSL/AutoSSL desde el panel para el dominio y subdominio. Habilitar “Force HTTPS” en el panel; si no existe, aplicar la regla HTTPS del ejemplo `.htaccess` abajo.
 7. En el selector PHP del panel, elegir PHP 8.3 y habilitar `ctype`, `curl`, `fileinfo`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip`, `bcmath` y `gd` si se procesan imágenes. No dejar un `phpinfo()` público.
 8. Configurar permisos de escritura del usuario PHP sobre `storage`, `bootstrap/cache` y `public/storage/img`; no usar permisos globales 777.
@@ -97,6 +97,14 @@ Usar esta regla solo si Apache ve directamente la conexión TLS. Si el proveedor
 
 La API conserva `api.untoquedeluz/public/.htaccess` para enviar rutas dinámicas a `index.php`. No copiar el `.htaccess` de Laravel al document root del frontend.
 
+## Imágenes y actualizaciones sin pérdida
+
+- Clasificación del frontend: `imagenes-sitio/yoga/` contiene `principal.jpg` (antes `img/ActiYoga.jpg`), `Constelaciones4.jpg`, `CuencoAgua.png`, `Cuencoterapia4.jpg` y `logo_yoga.png`; `imagenes-sitio/muebles-led/` contiene `logo_muebles_led.png` y `.gitkeep`; `imagenes-sitio/compartidas/` contiene `logo_principal.jpg`, usado en navegación y acceso, y los logos de marca conservados aunque no se usan actualmente `logo_luz.jpg` y `Logo-gota-de-Agua.jpg`. Se conservan nombres y mayúsculas. Subir archivos adicionales a estas carpetas **no crea una galería ni los muestra automáticamente**. Se puede reemplazar `yoga/principal.jpg` por un JPEG con exactamente esa ruta; hacer backup antes.
+- En una primera instalación vacía, extraer el ZIP `*-imagenes-iniciales.zip` en el document root además del ZIP frontend. En actualizaciones, **no extraer el ZIP de imágenes iniciales sobre archivos existentes**: contiene originales y puede sobrescribir cambios. El ZIP frontend normal no contiene `imagenes-sitio/`; extraerlo sin borrar esa carpeta. Si se usa un document root nuevo o se limpia el existente, copiar antes la carpeta completa desde un backup verificado y restaurarla en el nuevo root antes de publicar.
+- Antes de publicar esta actualización, revisar cada archivo de la clasificación en su nueva ruta: para los archivos trasladados desde `img/`, copiar primero la versión existente del hosting a la ruta nueva si falta, preservando personalizaciones y mayúsculas; no mover ni borrar los originales, necesarios para rollback y posibles enlaces externos. Para los logos nuevos y cualquier otro archivo aún faltante, copiar solo ese archivo desde el ZIP de imágenes iniciales tras comprobar que no existe. No sobrescribir destinos existentes. Verificar todas las URLs del frontend antes del cambio; el empaquetado y la extracción del frontend **no migran ni agregan automáticamente** estos archivos al hosting.
+- El disco público de la API guarda las imágenes de actividades en `public/storage/img/` y las sirve por la URL de la API `/storage/img/`; no pertenecen a `imagenes-sitio/`. El ZIP de API excluye `public/storage` y crea directorios vacíos: **no migra ni preserva automáticamente** las subidas. Antes de actualizar, respaldar `public/storage/` completo, comprobar el backup y, si se cambia de directorio o document root, copiarlo al nuevo `public/storage/` antes de cambiar el root. Si se extrae sobre una instalación existente, no borrar ni reemplazar esa carpeta. Pausar subidas durante la copia y el cambio, verificar permisos y URLs, y conservar el original hasta validar. Incluir ambas carpetas de imágenes en los backups del hosting.
+- Al reemplazar `principal.jpg` se mantiene la misma URL: navegador, proxy o CDN pueden conservar la versión anterior. Si el panel ofrece caché/CDN, invalidar `/imagenes-sitio/yoga/principal.jpg` allí; luego recargar forzando caché en el navegador (Ctrl+F5) o borrar los datos en caché y comprobar en una ventana privada. Si no se controla alguna caché, esperar su vencimiento o consultar al proveedor. No se genera una versión de URL automáticamente.
+
 ## Base vacía y volcado inicial
 
 El esquema usa `utf8mb4_general_ci` para tablas legacy y `utf8mb4_unicode_ci` para el resto; no depende de collations recientes exclusivas de MySQL 8. El volcado se probó importándolo en una segunda base MariaDB 10.4.20 nueva: 17 tablas de aplicación, schema idéntico y sin errores. Las collations usadas (`utf8mb4_general_ci`, `utf8mb4_unicode_ci`) existen en MySQL y en versiones antiguas de MariaDB. No se probó en un servidor Oracle MySQL separado.
@@ -141,7 +149,7 @@ Restauración segura: primero importar a una base nueva, verificar que las tabla
 ## Checklist manual post-despliegue
 
 - [ ] HTTPS funciona en el dominio y subdominio; HTTP redirige a HTTPS y el certificado es válido.
-- [ ] El frontend carga y navega por rutas SPA al recargar; `ActiYoga.jpg` y las imágenes subidas responden desde `/storage/img/`.
+- [ ] El frontend carga y navega por rutas SPA al recargar; todas las imágenes de la clasificación, incluidos ambos logos de inicio y el logo compartido, responden en el dominio frontend y las imágenes de actividades responden desde `/storage/img/` en el dominio API.
 - [ ] Registrar un usuario desde un ciclo concreto; comprobar que “Volver” vuelve a Yoga y que login lleva al ciclo preseleccionado.
 - [ ] Login/logout y perfil; cambiar contraseña y confirmar correo de aviso sin exponer la clave.
 - [ ] Aceptar Privacidad/Términos, comprobar el bloqueo antes de aceptar y verificar historial/timestamp de cada versión.
@@ -156,7 +164,7 @@ Restauración segura: primero importar a una base nueva, verificar que las tabla
 
 ## Reversión
 
-Conservar el ZIP del release anterior y el backup previo de base hasta completar la checklist. Si falla solo el código, restaurar el document root al release anterior. Si hay corrupción de datos, pausar escrituras, restaurar el backup a una base nueva, validar y cambiar el `.env` privado a esa base. No borrar el release ni el backup anterior durante la ventana de verificación.
+Conservar el ZIP del release anterior y los backups previos de base e imágenes hasta completar la checklist. Si falla solo el código, restaurar el document root al release anterior preservando `imagenes-sitio/` y `public/storage/` de API; conciliar cualquier subida posterior al backup. Un frontend anterior puede necesitar además los archivos originales en `/img/`, incluido `/img/ActiYoga.jpg`. Si hay corrupción de datos, pausar escrituras, restaurar el backup a una base nueva, validar y cambiar el `.env` privado a esa base. No borrar el release ni el backup anterior durante la ventana de verificación.
 
 ## Total real de tests
 

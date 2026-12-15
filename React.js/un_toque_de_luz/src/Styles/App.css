@@ -18,7 +18,7 @@ main {
   flex: 1;
   padding: 20px;
   background-color: rgb(218, 215, 215);
-  /* background-image: url('../public/img/Logo-gota-de-Agua.jpg'); */
+  /* background-image: url('/imagenes-sitio/compartidas/Logo-gota-de-Agua.jpg'); */
   
   
 }
@@ -139,7 +139,7 @@ footer {
 .fondoCrearTurno{
   height: 100vh;
   width: 100vw;
-  background-image: url('/img/ActiYoga.jpg');
+  background-image: url('/imagenes-sitio/yoga/principal.jpg');
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center;
@@ -164,7 +164,7 @@ padding: 10px;
   place-items: center;
   margin: -20px;
   padding: 48px 20px;
-  background: linear-gradient(120deg, rgba(29, 58, 45, .82), rgba(55, 76, 59, .34)), url('/img/ActiYoga.jpg') center / cover;
+  background: linear-gradient(120deg, rgba(29, 58, 45, .82), rgba(55, 76, 59, .34)), url('/imagenes-sitio/yoga/principal.jpg') center / cover;
 }
 
 .form-login {

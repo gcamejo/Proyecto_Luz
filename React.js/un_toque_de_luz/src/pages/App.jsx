@@ -36,6 +36,7 @@ import AdminPagos from "./AdminPagos"
 import MisPagos from "./MisPagos"
 import TurnosClases from "./TurnosClases"
 import YogaProgram from "./YogaProgram"
+import YogaInicio from "./YogaInicio"
 import MueblesLed from "./MueblesLed"
 import Perfil from "./Perfil"
 import LegalPage from "./LegalPage"
@@ -66,6 +67,7 @@ return (
                 <Routes >
                   <Route path="*" element={<RutaNovalida/>}/>
                   <Route path="/" element={<Inicio/>}/>
+                  <Route path="/inicio-yoga" element={<YogaInicio/>}/>
                   <Route path="/comenzar-yoga" element={<YogaProgram/>}/>
                   <Route path="/yoga" element={<YogaProgram/>}/>
                   <Route path="/muebles-led" element={<MueblesLed/>}/>

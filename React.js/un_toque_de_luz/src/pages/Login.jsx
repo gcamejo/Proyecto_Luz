@@ -49,7 +49,7 @@ const Login = () => {
     <section className="login-page">
       <form className="form-login" onSubmit={handleSubmit}>
         <div className="tituloLogin">
-          <img src="/img/logo_principal.jpg" alt="Un Toque de Luz" width="56" height="56" />
+          <img src="/imagenes-sitio/compartidas/logo_principal.jpg" alt="Un Toque de Luz" width="56" height="56" />
           <div>
             <p className="login-kicker">Un espacio para vos</p>
             <h1>Iniciar sesión</h1>

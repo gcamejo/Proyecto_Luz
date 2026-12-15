@@ -18,8 +18,13 @@ $workspace = Join-Path $env:TEMP ("untoquedeluz-build-" + [guid]::NewGuid().ToSt
 $apiStage = Join-Path $workspace 'api'
 $frontendStage = Join-Path $workspace 'frontend'
 $frontendPackage = Join-Path $workspace 'frontend-package'
+$imagesPackage = Join-Path $workspace 'images-package'
 $apiArchive = Join-Path $releaseDirectory ($releaseName + '-api.zip')
 $frontendArchive = Join-Path $releaseDirectory ($releaseName + '-frontend.zip')
+$imagesArchive = Join-Path $releaseDirectory ($releaseName + '-imagenes-iniciales.zip')
+
+. (Join-Path $PSScriptRoot 'frontend-package.ps1')
+. (Join-Path $PSScriptRoot 'release-archive.ps1')
 
 function Copy-ReleaseTree {
     param(
@@ -209,21 +214,19 @@ try {
     }
 
     $frontendDist = Join-Path $frontendStage 'dist'
-    if (-not (Test-Path (Join-Path $frontendDist 'img\ActiYoga.jpg'))) {
-        throw 'The production frontend build is missing img/ActiYoga.jpg.'
-    }
-
-    New-Item -ItemType Directory -Path $frontendPackage -Force | Out-Null
-    Copy-Item -Path (Join-Path $frontendDist '*') -Destination $frontendPackage -Recurse -Force
-    [System.IO.Compression.ZipFile]::CreateFromDirectory($apiStage, $apiArchive)
-    [System.IO.Compression.ZipFile]::CreateFromDirectory($frontendPackage, $frontendArchive)
+    Copy-FrontendReleaseContent -Dist $frontendDist -FrontendPackage $frontendPackage -ImagesPackage $imagesPackage
+    New-ReleaseArchive -Source $apiStage -Path $apiArchive
+    New-ReleaseArchive -Source $frontendPackage -Path $frontendArchive
+    New-ReleaseArchive -Source $imagesPackage -Path $imagesArchive
 
     Assert-ArchiveContainsNoPrivateFiles -Path $apiArchive
     Assert-ArchiveContainsNoPrivateFiles -Path $frontendArchive
+    Assert-ArchiveContainsNoPrivateFiles -Path $imagesArchive
 
     Write-Output 'Release archives created (environment values are not displayed):'
     Write-Output $apiArchive
     Write-Output $frontendArchive
+    Write-Output $imagesArchive
     $releaseCompleted = $true
 } finally {
     if (Test-Path $workspace) {

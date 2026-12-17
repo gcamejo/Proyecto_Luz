@@ -20,9 +20,13 @@ const MueblesLed = () => (
           />
         </div>
       </div>
-      <div className="led-hero-art" aria-hidden="true">
-        <div className="led-art-orbit led-art-orbit-one" />
-        <div className="led-art-orbit led-art-orbit-two" />
+      <div className="led-hero-art">
+        <img
+          className="led-hero-image"
+          src="/imagenes-sitio/muebles-led/portada.jpg"
+          alt=""
+          aria-hidden="true"
+        />
         <span>LUZ / ENCUENTRO</span>
       </div>
       <p className="led-hero-note">Una luz para compartir <span aria-hidden="true">✳</span></p>
@@ -32,24 +36,27 @@ const MueblesLed = () => (
       <div className="led-section-heading">
         <div>
           <p className="led-eyebrow">01 / La propuesta</p>
-          <h2 id="led-catalog-title">Catálogo de muebles LED</h2>
+          <h2 id="led-catalog-title">Muebles LED en nuestros eventos</h2>
         </div>
-        <p>La luz transforma la manera de vivir un espacio. Explorá la propuesta y contanos qué imaginás para tu evento.</p>
+        <p>Algunas imágenes de la ambientación con muebles LED. Estamos completando el catálogo; consultanos por las opciones para tu evento.</p>
       </div>
-      <div className="led-catalog-placeholder">
-        <div className="led-catalog-graphic" aria-hidden="true"><span>LUZ</span></div>
-        <div className="led-catalog-copy">
-          <p className="led-eyebrow">Catálogo / Consultas</p>
-          <h3>Cada encuentro tiene su propia luz.</h3>
-          <p>Por ahora no contamos con imágenes ni detalles de piezas para mostrar aquí. Consultanos por el catálogo y las posibilidades para tu evento.</p>
-          <p>Las opciones y su disponibilidad se confirman en cada consulta.</p>
-          <WhatsAppLink
-            className="led-text-link"
-            message="Hola, quisiera consultar por el catálogo de muebles LED para eventos."
-            label="Consultar por el catálogo"
-            ariaLabel="Consultar por WhatsApp sobre el catálogo de muebles LED"
+      <div className="led-gallery">
+        <figure className="led-gallery-item">
+          <img
+            src="/imagenes-sitio/muebles-led/celebraciones.jpg"
+            alt="Cubos luminosos de distintos colores en una celebración al aire libre"
+            loading="lazy"
           />
-        </div>
+          <figcaption>Cubos de luz para compartir</figcaption>
+        </figure>
+        <figure className="led-gallery-item">
+          <img
+            src="/imagenes-sitio/muebles-led/eventos.jpg"
+            alt="Barra luminosa en un salón preparado para un evento"
+            loading="lazy"
+          />
+          <figcaption>Una barra que acompaña el encuentro</figcaption>
+        </figure>
       </div>
     </section>
 

@@ -35,7 +35,7 @@ test('public legal pages, footer links, consent gate and registration are wired'
   assert.match(footer, /href='\/privacidad'/)
   assert.match(footer, /href='\/terminos'/)
   assert.match(consent, /api\/legal-consents\/accept/)
-  assert.match(consent, /publicRecoveryPaths = \['\/privacidad', '\/terminos', '\/login', '\/cargarFicha', '\/cargarFicha\/'\]/)
+  assert.match(consent, /publicRecoveryPaths = \[[^\]]*'\/privacidad'[^\]]*'\/terminos'[^\]]*'\/login'[^\]]*'\/cargarFicha'[^\]]*'\/cargarFicha\/'[^\]]*'\/contacto'[^\]]*\]/)
   assert.match(consent, /<Link to='\/login'>Volver a iniciar sesión<\/Link>/)
 })
 

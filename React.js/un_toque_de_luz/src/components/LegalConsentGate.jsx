@@ -9,7 +9,7 @@ import '../Styles/Legal.css'
 const LegalConsentGate = ({ children }) => {
   const { token } = useSelector(state => state.token)
   const location = useLocation()
-  const publicRecoveryPaths = ['/privacidad', '/terminos', '/login', '/cargarFicha', '/cargarFicha/']
+  const publicRecoveryPaths = ['/privacidad', '/terminos', '/login', '/cargarFicha', '/cargarFicha/', '/contacto']
   const isPublicRecoveryPath = publicRecoveryPaths.includes(location.pathname)
   const dialogRef = useRef(null)
   const [accepted, setAccepted] = useState(false)

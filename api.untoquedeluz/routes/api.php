@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\LegalConsentController;
 use App\Http\Controllers\Api\PaymentAdminController;
 use App\Http\Controllers\Api\PaymentStudentController;
 use App\Http\Controllers\Api\PublicYogaCyclesController;
+use App\Http\Controllers\Api\PublicContactController;
 use App\Http\Controllers\Api\YoguiniController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/login', [YoguiniController::class, 'login'])->middleware('throttle:login');
 Route::post('/yoguinis', [YoguiniController::class, 'store'])->middleware('throttle:registration');
 Route::get('/public/yoga/cycles', [PublicYogaCyclesController::class, 'index'])->middleware('throttle:public-yoga-cycles');
+Route::post('/public/contact', [PublicContactController::class, 'store'])->middleware('throttle:public-contact');
 
 Route::get('/actividades', [ActividadController::class, 'index'])->middleware('throttle:public');
 

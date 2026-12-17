@@ -29,6 +29,10 @@ export const seoContent = {
       title: 'Actividades: yoga, constelaciones, cuencos y respiraciones | Un toque de Luz',
       description: 'Descubrí yoga, constelaciones, cuencoterapia con cuencos y respiraciones conscientes. Consultá horarios y pedí tu turno.',
     },
+    '/contacto': {
+      title: 'Contacto | Un toque de Luz',
+      description: 'Consultá por propuestas de yoga y bienestar o muebles LED a través del formulario de contacto.',
+    },
   },
   privateTitle: 'Un toque de Luz',
 }

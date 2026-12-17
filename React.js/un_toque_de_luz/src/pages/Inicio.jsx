@@ -8,7 +8,7 @@ const Inicio = () => {
       <section className="inicio-propuestas" aria-labelledby="propuestas-title">
         <div className="inicio-section-heading">
           <p className="inicio-eyebrow">Un toque de Luz</p>
-          <h1 id="propuestas-title">Una misma luz, dos propuestas</h1>
+          <h1 id="propuestas-title">Una misma Luz, dos propuestas</h1>
           <p>Elegí el camino que querés explorar.</p>
         </div>
         <div className="inicio-propuestas-grid">

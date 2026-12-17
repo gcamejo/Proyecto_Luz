@@ -14,6 +14,7 @@ Actualizada: 2026-12-03. API Laravel 13.45 / PHP 8.3 (rama `upgrade/laravel-13`;
 - Endurecimiento: `config/cache.php` define `serializable_classes=false` y `config/session.php` define `serialization=json`. La app no guarda objetos en caché ni en sesión.
 - Sanctum: emisión y expiración global a 30 días (`SANCTUM_TOKEN_TTL_MINUTES=43200`, `SANCTUM_EXPIRATION_MINUTES=43200`). Los tokens legacy con más de 30 días requieren nuevo login tras habilitar el límite global.
 - Resend: `RESEND_VERIFY_SSL=true` en producción; el código solo permite omitir verificación TLS cuando `APP_ENV=local`. Configurar API key/remitente únicamente en el `.env` privado.
+- Contacto: el formulario público `/contacto` envía consultas mediante Resend al correo `ADMIN_NOTIFICATION_EMAIL`. Para habilitarlo, configurar también `RESEND_API_KEY` y `RESEND_FROM_EMAIL` en el entorno privado. Limita a 5 solicitudes por minuto por IP y no guarda consultas en una tabla propia. Un fallo de conexión puede dejar incierto si el proveedor recibió el correo; revisar antes de reenviar. La política de privacidad sigue en borrador y requiere revisión antes de publicar.
 - Protección: límites probados para login, registro, cambio de contraseña, actividades públicas y ciclos públicos; cualquier exceso responde 429.
 
 ## Release sin SSH

@@ -59,5 +59,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public-yoga-cycles', function (Request $request) {
             return Limit::perMinute(30)->by('public-yoga-cycles|'.$request->ip());
         });
+
+        RateLimiter::for('public-contact', function (Request $request) {
+            return Limit::perMinute(5)->by('public-contact|'.$request->ip());
+        });
     }
 }

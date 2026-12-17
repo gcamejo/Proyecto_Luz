@@ -78,7 +78,12 @@ return (
                   <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/actividades">Actividades</NavLink>
                 </li>
                 <li className="nav-item">
-                  <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/muebles-led">Muebles LED</NavLink>
+                  <NavLink className={({isActive}) => `nav-link site-nav-led${isActive ? ' active' : ''}`} to="/muebles-led">
+                    <span className="site-nav-led-logo">
+                      <img src="/imagenes-sitio/muebles-led/logo_muebles_led.png" alt="" />
+                    </span>
+                    Muebles LED
+                  </NavLink>
                 </li>
                 {user ? <NavbarUser/> : <li></li>}
                 {admin ? <NavbarAdmin/> : <li></li>}

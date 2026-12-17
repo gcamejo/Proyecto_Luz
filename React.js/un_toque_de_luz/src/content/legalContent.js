@@ -20,6 +20,8 @@ export const legalContent = {
         title: 'Datos que trata el sistema',
         paragraphs: [
           'Para crear una cuenta se solicitan nombre, apellido, domicilio, número, teléfono, fecha de nacimiento, email y contraseña. La contraseña se almacena como hash y no se devuelve en las respuestas normales de la API.',
+          'El formulario público `/contacto` recibe nombre, correo electrónico, rubro seleccionado (Yoga o Muebles LED) y mensaje. Esos datos se utilizan para responder la consulta y no se guardan en una tabla propia por la implementación actual.',
+          'Para limitar abuso, el servicio público usa transitoriamente la dirección IP como clave de límite (hasta 5 solicitudes por minuto por IP).',
           'Para gestionar clases se asocian a la cuenta las inscripciones, horarios elegidos, reservas, asistencia/falta, cancelaciones y créditos de recuperación con su fecha de vencimiento.',
           'Para administrar cargos y pagos se registran períodos, importes, descuentos, estado, medio de pago, referencia, quién registró la operación y, cuando corresponde, notas y motivos de anulación. Esos campos de texto libre podrían recibir información personal o sensible si alguien la escribe allí.',
           'También se guardan notificaciones de registro con nombre, email y fecha; los tokens de acceso se guardan como hash junto con su titular, permisos y fechas de uso/vencimiento. La tabla legacy `users` contiene además campos de autenticación de dos factores; la API actual autentica con `yoguinis`.',
@@ -32,6 +34,7 @@ export const legalContent = {
         title: 'Finalidades',
         paragraphs: [
           'Los datos se usan para crear y administrar cuentas, mostrar actividades, organizar ciclos y horarios, gestionar inscripciones, reservas, asistencia y créditos, registrar cargos/pagos manuales y enviar avisos de alta o cambio de contraseña.',
+          'Los datos del formulario público se usan exclusivamente para remitir la consulta al destinatario administrativo configurado y posibilitar su respuesta.',
           'El acceso administrativo permite consultar datos de alumnos y gestionar clases y pagos según los permisos del sistema.',
         ],
       },
@@ -39,6 +42,7 @@ export const legalContent = {
         title: 'Proveedores y enlaces externos',
         paragraphs: [
           'Resend recibe los emails transaccionales configurados: al registrar una cuenta, el mensaje al administrador puede incluir nombre, email y fecha; al cambiar contraseña, el aviso al correo anterior incluye nombre y fecha, nunca la contraseña. El DPA público de Resend informa que sus operaciones primarias de procesamiento tienen lugar en Estados Unidos; verificá contrato, cuenta y subprocesadores vigentes antes de publicar.',
+          'Las consultas de `/contacto` se envían mediante el mismo cliente HTTP de Resend. El destinatario se configura con `ADMIN_NOTIFICATION_EMAIL`; el servicio requiere además `RESEND_API_KEY` y `RESEND_FROM_EMAIL`. Si falta o falla la configuración, la API devuelve un error de servicio y no anuncia un envío exitoso.',
           'El sitio puede abrir enlaces `wa.me` al hacer clic en WhatsApp. El enlace incluye el número de destino y el texto de consulta; la persona continúa en WhatsApp y decide si envía el mensaje. El código no permite determinar el país/región en que WhatsApp/Meta procesa esa conversación.',
           'No se encontraron mapas, videos, redes sociales embebidas, fuentes remotas ni servicios de analítica cargados por el frontend. Los paquetes de frontend se descargan durante el build, no desde el navegador del alumno.',
         ],

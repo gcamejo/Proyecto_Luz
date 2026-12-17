@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { Provider } from 'react-redux'
+import { createStore } from 'redux'
 import { StaticRouter } from 'react-router-dom/server.js'
 import { createServer } from 'vite'
 
@@ -21,6 +23,31 @@ test('public navigation, route and sitemap connect both proposals', () => {
   assert.match(read('public/sitemap.xml'), /https:\/\/untoquedeluz\.com\.ar\/muebles-led/)
   assert.match(read('src/Styles/MueblesLed.css'), /@media \(max-width: 760px\)/)
   assert.match(read('src/Styles/MueblesLed.css'), /:focus-visible/)
+})
+
+test('furniture navigation shows its decorative logo and active state', async () => {
+  const server = await createServer({ configFile: false, envFile: false, server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+  try {
+    server.config.env.VITE_API_URL = 'https://example.test/'
+    const { default: Navbar } = await server.ssrLoadModule('/src/components/Navbar.jsx')
+    const store = createStore(() => ({ usuarioLogueado: { usuarioLogueado: null } }))
+    const render = location => renderToStaticMarkup(
+      React.createElement(Provider, { store },
+        React.createElement(StaticRouter, { location }, React.createElement(Navbar)))
+    )
+    const link = html => html.match(/<a\b[^>]*href="\/muebles-led"[^>]*>[\s\S]*?<\/a>/)?.[0]
+    const inactive = link(render('/'))
+    const active = link(render('/muebles-led'))
+    assert.ok(inactive)
+    assert.match(inactive, /class="nav-link site-nav-led"/)
+    assert.match(inactive, /<img src="\/imagenes-sitio\/muebles-led\/logo_muebles_led\.png" alt=""/)
+    assert.match(inactive, /Muebles LED/)
+    assert.match(active, /class="nav-link site-nav-led active"/)
+    assert.match(active, /aria-current="page"/)
+    assert.match(read('src/Styles/Navbar.css'), /\.site-navbar \.nav-link\.site-nav-led:focus-visible/)
+  } finally {
+    await server.close()
+  }
 })
 
 test('furniture page renders honest catalog content and only valid configured WhatsApp links', async () => {

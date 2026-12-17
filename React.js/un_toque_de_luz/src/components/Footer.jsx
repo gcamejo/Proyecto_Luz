@@ -30,7 +30,7 @@ const Footer = () => {
     { label: 'Facebook', href: getHttpsUrl(import.meta.env.VITE_FACEBOOK_URL?.trim()), Icon: BsFacebook },
   ].filter((link) => link.href)
 
-  const hasContact = address || emailIsValid || whatsApp
+  const hasContact = true
 
   return (
     <div className='site-footer'>
@@ -53,6 +53,10 @@ const Footer = () => {
           <section className='site-footer-group' aria-labelledby='footer-contact-title'>
             <h2 id='footer-contact-title'>Contacto</h2>
             <ul className='site-footer-contact-list'>
+              <li>
+                <BsEnvelope aria-hidden='true' />
+                <Link to='/contacto'>Formulario de contacto</Link>
+              </li>
               {address && (
                 <li>
                   <BsGeoAlt aria-hidden='true' />

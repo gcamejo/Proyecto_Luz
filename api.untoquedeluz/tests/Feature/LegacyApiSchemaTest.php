@@ -117,7 +117,7 @@ class LegacyApiSchemaTest extends TestCase
             'titulo' => '',
             'descripcion' => '',
             'horarios' => '',
-        ])->assertOk();
+        ])->assertCreated();
 
         $activityId = (int) \DB::table('actividades')->value('id');
         $this->assertDatabaseHas('actividades', [

@@ -50,6 +50,7 @@ function App() {
 
 
 const {token} = useSelector((estado=>estado.token))
+const {usuarioLogueado} = useSelector((estado=>estado.usuarioLogueado))
 
 return (
   <>
@@ -92,9 +93,9 @@ return (
                           <Route path="/borrarFicha/:id" element={<FichaDelete/>}/>
                           {/*<Route path="/adminServicios" element={<AdminServicio/>}/>
                           <Route path="/adminHorarios" element={<AdminHorarios/>}/>*/}
-                          <Route path="/adminActividades" element={<Actividades admin={true}/>}/>
-                          <Route path="/nuevaActividad" element={<ActividadesCreate/>}/>
-                          <Route path="/editarActividad/:id" element={<ActividadesEdit/>}/> 
+                          {usuarioLogueado?.perfil === 'Admin' && <Route path="/adminActividades" element={<Actividades admin={true}/>}/>}
+                          {usuarioLogueado?.perfil === 'Admin' && <Route path="/nuevaActividad" element={<ActividadesCreate/>}/>}
+                          {usuarioLogueado?.perfil === 'Admin' && <Route path="/editarActividad/:id" element={<ActividadesEdit/>}/>}
                           <Route path="/reservarCiclo" element={<BookingStudent/>}/>
                           <Route path="/misReservas" element={<MyBookings/>}/>
                           {token && <Route path="/adminTurnos" element={<TurnosClases/>}/>}

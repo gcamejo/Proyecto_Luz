@@ -7,6 +7,8 @@ import UploadFile from '../components/UploadFile'
 import { Link } from 'react-router-dom'
 import { createActividad } from '../store/Slice/actividades/actividades'
 import { BsArrowLeft } from 'react-icons/bs'
+import EncuentroFields from '../components/EncuentroFields'
+import { datosEncuentro, encuentroVacio, errorSolicitud } from '../api/actividadReservas'
 
 const ActividadesCreate = () => {
 
@@ -21,6 +23,8 @@ const ActividadesCreate = () => {
       })
     const [saving, setSaving] = useState(false)
     const [saveError, setSaveError] = useState(null)
+    const [reservable, setReservable] = useState(false)
+    const [encuentro, setEncuentro] = useState(encuentroVacio)
     
     const {titulo, descripcion, horarios} = values
 
@@ -30,10 +34,10 @@ const ActividadesCreate = () => {
         setSaving(true)
         setSaveError(null)
         try {
-          await createActividad(values)
+          await createActividad(reservable ? { ...values, encuentro: datosEncuentro(encuentro) } : values)
           navigate('/adminActividades')
         } catch (error) {
-          setSaveError(error.response?.data?.message || error.message || 'No se pudo guardar la actividad.')
+          setSaveError(errorSolicitud(error))
         } finally {
           setSaving(false)
         }
@@ -97,7 +101,7 @@ const ActividadesCreate = () => {
             </div>
 
             <div className='actividad-form-field'>
-              <label htmlFor='horarios'>Horarios *</label>
+              <label htmlFor='horarios'>Horarios (opcional)</label>
               <input
                 type='text'
                 id='horarios'
@@ -111,6 +115,11 @@ const ActividadesCreate = () => {
           </div>
         </div>
 
+        <section className='actividad-admin-section'>
+          <h2>Reservas</h2>
+          <label><input type='checkbox' checked={reservable} onChange={e => setReservable(e.target.checked)} /> Habilitar reservas para un encuentro</label>
+          {reservable && <EncuentroFields prefix='primer-encuentro' values={encuentro} onChange={e => setEncuentro({ ...encuentro, [e.target.name]: e.target.value })} />}
+        </section>
         <div className='actividad-form-footer'>
           {saveError && <p className='actividad-form-error' role='alert'>{saveError}</p>}
           <div className='actividad-form-actions'>

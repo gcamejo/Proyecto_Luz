@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Actividade;
+use App\Services\ActividadEncuentroValidation;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class ActividadController extends Controller
@@ -16,7 +18,19 @@ class ActividadController extends Controller
      */
     public function index()
     {
-        $Actividades = Actividade::all();
+        $now = now(config('app.timezone'));
+        $Actividades = Actividade::with(['encuentros' => function ($query) use ($now) {
+            $query->where('estado', 'activo')
+                ->where(function ($query) use ($now) {
+                    $query->where('fecha', '>', $now->toDateString())
+                        ->orWhere(function ($query) use ($now) {
+                            $query->where('fecha', $now->toDateString())->where('hora_inicio', '>', $now->format('H:i:s'));
+                        });
+                })->withCount('reservasActivas')->orderBy('fecha')->orderBy('hora_inicio');
+        }])->get();
+        $Actividades->each(function ($actividad) {
+            $actividad->setRelation('encuentros', $actividad->encuentros->map(fn ($encuentro) => ActividadEncuentroController::publicData($encuentro)));
+        });
         
         return $Actividades;
     }
@@ -33,16 +47,23 @@ class ActividadController extends Controller
             'titulo' => 'nullable|string|max:30',
             'descripcion' => 'nullable|string|max:500',
             'horarios' => 'nullable|string|max:30',
+            'encuentro' => 'sometimes|required|array',
         ]);
 
-        $Actividad = new Actividade;
-        $Actividad->urlImagen = $validated['urlImagen'] ?? 'logo_principal.jpg';
-        $Actividad->titulo = $validated['titulo'] ?? null;
-        $Actividad->descripcion = $validated['descripcion'] ?? null;
-        $Actividad->horarios = $validated['horarios'] ?? null;
-        
-        $Actividad->save();
-
+        $encuentro = isset($validated['encuentro']) ? ActividadEncuentroValidation::validate($validated['encuentro']) : null;
+        $Actividad = DB::transaction(function () use ($validated, $encuentro) {
+            $actividad = Actividade::create([
+                'urlImagen' => $validated['urlImagen'] ?? 'logo_principal.jpg',
+                'titulo' => $validated['titulo'] ?? null,
+                'descripcion' => $validated['descripcion'] ?? null,
+                'horarios' => $validated['horarios'] ?? null,
+            ]);
+            if ($encuentro !== null) {
+                $actividad->encuentros()->create($encuentro);
+            }
+            return $actividad;
+        });
+        return response()->json($Actividad, 201);
     }
     /**
      * Store a newly created resource in storage.
@@ -117,9 +138,16 @@ class ActividadController extends Controller
      */
     public function destroy($id)
     {
-        $Actividad = Actividade::find($id);
+        $Actividad = DB::transaction(function () use ($id) {
+            $actividad = Actividade::whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($actividad->encuentros()->exists()) {
+                abort(409, 'No se puede eliminar una actividad con encuentros.');
+            }
+            $actividad->delete();
+            return $actividad;
+        });
 
-        $nombreImagen = $Actividad->urlImagen;        
+        $nombreImagen = $Actividad->urlImagen;
         $path = 'img/'.$nombreImagen;
         $mensaje = 'No se elimino archivo';
 
@@ -131,8 +159,6 @@ class ActividadController extends Controller
                 $mensaje='Se elimino el archivo '.$path;
             }
         }
-        
-        $Actividad = Actividade::destroy($id);
         
         return [
                 'codigo' => 200,

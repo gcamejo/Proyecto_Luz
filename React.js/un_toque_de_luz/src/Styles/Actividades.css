@@ -7,6 +7,46 @@
     font-family: Georgia, 'Times New Roman', serif;
 }
 
+.actividad-admin-section {
+    width: min(100%, 1120px);
+    margin: 24px auto 0;
+    padding: 24px;
+    border: 1px solid #e1e3d9;
+    background: #fff;
+    font-family: 'Trebuchet MS', sans-serif;
+}
+
+.actividad-admin-section h2, .actividad-admin-section h3, .reserva-actividad h3 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+}
+
+.encuentro-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+}
+
+.reserva-actividad { margin-top: 12px; font-family: 'Trebuchet MS', sans-serif; }
+.reserva-actividad form { display: grid; gap: 12px; margin-top: 14px; }
+.reserva-actividad h3, .reserva-actividad p { margin: 0; }
+.actividad-form-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #ccd4c9;
+    color: #263630;
+    background: #fff;
+}
+.actividad-form-field select:focus-visible { outline: 3px solid rgba(82, 116, 93, .4); }
+.actividad-table-scroll { width: 100%; overflow-x: auto; }
+.actividad-table-scroll table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.actividad-table-scroll th, .actividad-table-scroll td { padding: 10px; text-align: left; border-bottom: 1px solid #e1e3d9; }
+.actividad-table-scroll td { overflow-wrap: anywhere; }
+.actividad-table-actions { display: flex; gap: 6px; }
+
 .actividades-header,
 .actividades-grid {
     max-width: 1240px;

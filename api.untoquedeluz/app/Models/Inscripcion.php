@@ -11,7 +11,7 @@ class Inscripcion extends Model
 
     protected $table = 'inscripciones';
 
-    protected $fillable = ['user_id', 'ciclo_id', 'estado', 'precio'];
+    protected $fillable = ['user_id', 'ciclo_id', 'clase_id', 'tipo', 'estado', 'precio'];
 
     protected $casts = ['precio' => 'decimal:2'];
 
@@ -23,6 +23,11 @@ class Inscripcion extends Model
     public function ciclo()
     {
         return $this->belongsTo(Ciclo::class)->withTrashed();
+    }
+
+    public function clase()
+    {
+        return $this->belongsTo(Clase::class);
     }
 
     public function horarios()

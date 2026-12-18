@@ -48,4 +48,9 @@ class Yoguini extends Authenticatable
     {
         return $this->hasMany(Consentimiento::class, 'user_id');
     }
+
+    public function reservasActividades()
+    {
+        return $this->hasMany(ActividadReserva::class, 'user_id');
+    }
 }

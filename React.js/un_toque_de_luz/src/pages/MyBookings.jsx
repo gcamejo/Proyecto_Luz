@@ -115,7 +115,7 @@ const MyBookings = () => {
     cycleName: enrollment.ciclo?.nombre,
   })))
   const upcomingReservations = reservations.filter(reservation => reservation.es_proxima)
-  const activeEnrollments = data.inscripciones.filter(enrollment => enrollment.estado === 'activa')
+  const activeEnrollments = data.inscripciones.filter(enrollment => enrollment.estado === 'activa' && enrollment.tipo === 'ciclo')
   const reservationHistory = reservations.filter(reservation => !reservation.es_proxima)
   const reservedClassIds = new Set(data.inscripciones.flatMap(enrollment => enrollment.reservas.map(reservation => reservation.clase_id)))
   const eligibleClasses = recoveryClasses
@@ -124,7 +124,7 @@ const MyBookings = () => {
     <li className='booking-reservation' key={reservation.id}>
       <div>
         <strong><BsCalendar2Week aria-hidden='true' /> {formatClassDate(reservation.clase.fecha)}</strong>
-        <span><BsClock aria-hidden='true' /> {reservation.clase.hora_inicio.slice(0, 5)} · {reservation.cycleName} · {reservation.tipo === 'recuperacion' ? 'Recuperación' : 'Regular'}</span>
+        <span><BsClock aria-hidden='true' /> {reservation.clase.hora_inicio.slice(0, 5)} · {reservation.cycleName} · {reservation.tipo === 'recuperacion' ? 'Recuperación' : reservation.tipo === 'individual' ? 'Individual' : 'Regular'}</span>
       </div>
       <span className={`booking-status booking-status-${reservation.estado}`}>{reservation.estado.replaceAll('_', ' ')}</span>
       {reservation.puede_cancelar && (

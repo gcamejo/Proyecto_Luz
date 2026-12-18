@@ -29,6 +29,9 @@ class ReservaService
             $now = Carbon::now(config('app.timezone'));
             $noticeHours = (int) (Configuracion::where('clave', 'horas_aviso_minimas')->value('valor') ?? 24);
             $this->cancelLockedReservation($yoguini, $reservation, $class, $now, $noticeHours);
+            if ($reservation->tipo === 'individual') {
+                Inscripcion::whereKey($reservation->inscripcion_id)->update(['estado' => 'cancelada']);
+            }
 
             return $reservation->fresh(['clase', 'recuperacionGenerada']);
         });
@@ -43,6 +46,9 @@ class ReservaService
             }
             if ($inscripcion->estado !== 'activa') {
                 $this->fail('inscripcion', 'Only active enrollments can be cancelled.');
+            }
+            if ($inscripcion->tipo !== 'ciclo') {
+                $this->fail('inscripcion', 'Individual class bookings must be cancelled by reservation.');
             }
 
             $now = Carbon::now(config('app.timezone'));

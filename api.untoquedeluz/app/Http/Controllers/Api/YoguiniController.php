@@ -142,7 +142,7 @@ class YoguiniController extends Controller
     {
         $Yoguini = Yoguini::findOrFail($id);
 
-        if ($Yoguini->inscripciones()->exists() || $Yoguini->reservas()->exists()) {
+        if ($Yoguini->inscripciones()->exists() || $Yoguini->reservas()->exists() || $Yoguini->reservasActividades()->exists()) {
             return response()->json([
                 'message' => 'No se puede eliminar esta ficha porque tiene historial de reservas.',
             ], 409);
@@ -277,6 +277,7 @@ class YoguiniController extends Controller
             ],
             'inscripciones' => Inscripcion::where('user_id', $user->id)->with(['ciclo:id,nombre,fecha_inicio,fecha_fin', 'horarios:id,dia_semana,hora_inicio'])->orderBy('id')->get(),
             'reservas' => Reserva::where('user_id', $user->id)->with(['clase:id,ciclo_id,horario_id,fecha,hora_inicio,estado', 'clase.ciclo:id,nombre'])->orderBy('id')->get(),
+            'reservas_actividades' => $user->reservasActividades()->with(['encuentro.actividad:id,titulo'])->orderBy('id')->get(),
             'creditos_recuperacion' => Recuperacion::where('user_id', $user->id)->orderBy('id')->get([
                 'id', 'reserva_origen_id', 'inscripcion_id', 'reserva_destino_id', 'vence_en', 'estado', 'created_at', 'updated_at',
             ]),

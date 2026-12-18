@@ -13,6 +13,7 @@ const requestError = error => {
   return validation ? Object.values(validation).flat().join(' ') : error.response?.data?.message || error.message || 'No se pudo completar la solicitud.'
 }
 const formatDate = date => new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
+const formatClassDate = date => new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 const scheduleOptions = cycle => {
   const schedules = new Map()
   cycle.clases?.forEach(clase => {
@@ -28,6 +29,7 @@ const BookingStudent = () => {
   const preselectedCycleId = new URLSearchParams(location.search).get('ciclo_id')
   const [selectedSchedules, setSelectedSchedules] = useState({})
   const [savingCycle, setSavingCycle] = useState(null)
+  const [savingClass, setSavingClass] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const { data: cycles = [], error: loadError, isLoading: loading, mutate: refreshCycles } = useSWR('api/booking/cycles/active', fetcher)
@@ -63,19 +65,40 @@ const BookingStudent = () => {
     }
   }
 
+  const enrollIndividualClass = async classItem => {
+    setSavingClass(classItem.id)
+    setError('')
+    setNotice('')
+    try {
+      await axios.post(`api/booking/classes/${classItem.id}/enroll`)
+      setNotice(`Inscripción individual confirmada para el ${formatClassDate(classItem.fecha)}.`)
+      await refreshCycles()
+    } catch (requestErrorValue) {
+      setError(requestError(requestErrorValue))
+    } finally {
+      setSavingClass(null)
+    }
+  }
+
   return (
     <section className='booking-page' aria-labelledby='booking-title'>
       <header className='booking-heading'>
         <p className='booking-eyebrow'>Práctica semanal</p>
-        <h1 id='booking-title'>Elegí tu ciclo</h1>
-        <p>Seleccioná tus días fijos. La reserva se crea para cada clase futura del ciclo.</p>
+        <h1 id='booking-title'>Reservá tus clases</h1>
+        <p>Inscribite a un ciclo con días fijos o elegí clases individuales.</p>
       </header>
       {(error || loadError) && <p className='booking-message booking-message-error' role='alert'>{error || requestError(loadError)}</p>}
       {notice && <p className='booking-message booking-message-success' role='status'>{notice}</p>}
       {loading ? <p className='booking-message' role='status'>Cargando ciclos disponibles...</p> : cycles.length === 0 ? (
         <div className='booking-empty'><h2>No hay ciclos abiertos</h2><p>Cuando haya nuevas fechas disponibles, aparecerán acá.</p></div>
       ) : (
-        <div className='booking-cycle-list'>
+        <>
+        <section className='booking-offer-section' aria-labelledby='booking-cycles-title'>
+          <div className='booking-section-heading'>
+            <div><p className='booking-eyebrow'>Días fijos</p><h2 id='booking-cycles-title'>Ciclos</h2></div>
+          </div>
+          <p className='booking-muted'>La inscripción reserva cada clase futura de los horarios elegidos.</p>
+          <div className='booking-cycle-list'>
           {displayedCycles.map(cycle => {
             const isPreselected = String(cycle.id) === String(preselectedCycleId)
             const schedules = scheduleOptions(cycle)
@@ -86,7 +109,7 @@ const BookingStudent = () => {
                 <div className='booking-cycle-header'>
                   <div>
                     <p className='booking-eyebrow'>{isPreselected ? 'Ciclo seleccionado' : 'Ciclo'}</p>
-                    <h2>{cycle.nombre}</h2>
+                    <h3>{cycle.nombre}</h3>
                   </div>
                   <p className='booking-price'>${Number(cycle.precio).toLocaleString('es-AR')}</p>
                 </div>
@@ -132,7 +155,56 @@ const BookingStudent = () => {
               </article>
             )
           })}
-        </div>
+          </div>
+        </section>
+        <section className='booking-offer-section' aria-labelledby='booking-individual-title'>
+          <div className='booking-section-heading'>
+            <div><p className='booking-eyebrow'>Elegí tus fechas</p><h2 id='booking-individual-title'>Clases individuales</h2></div>
+          </div>
+          <p className='booking-muted'>Reservá las clases que prefieras. El precio indicado corresponde a cada clase.</p>
+          <div className='booking-cycle-list'>
+            {displayedCycles.map(cycle => (
+              <article className='booking-cycle' key={cycle.id}>
+                <div className='booking-cycle-header'>
+                  <div>
+                    <p className='booking-eyebrow'>Clase individual</p>
+                    <h3>{cycle.nombre}</h3>
+                  </div>
+                  {cycle.precio_clase_individual == null
+                    ? <p className='booking-muted'>Precio no disponible</p>
+                    : <p className='booking-price'>${Number(cycle.precio_clase_individual).toLocaleString('es-AR')}</p>}
+                </div>
+                <div className='booking-cycle-meta'>
+                  <span><BsCalendar2Week aria-hidden='true' /> {formatDate(cycle.fecha_inicio)} a {formatDate(cycle.fecha_fin)}</span>
+                  <span>Precio por clase</span>
+                </div>
+                <div className='booking-individual-classes'>
+                  {cycle.clases?.length ? (
+                    <ul>
+                      {cycle.clases.map(classItem => (
+                        <li key={classItem.id}>
+                          <div>
+                            <strong>{formatClassDate(classItem.fecha)} · {classItem.hora_inicio.slice(0, 5)}</strong>
+                            <span>{classItem.duracion_min} min · {classItem.nivel || 'Todos los niveles'} · {classItem.disponibles} lugares disponibles</span>
+                          </div>
+                          <button
+                            className='booking-button booking-button-primary'
+                            type='button'
+                            disabled={cycle.precio_clase_individual == null || classItem.disponibles <= 0 || classItem.reservada_por_usuario > 0 || savingClass === classItem.id}
+                            onClick={() => enrollIndividualClass(classItem)}
+                          >
+                            {savingClass === classItem.id ? 'Reservando...' : classItem.reservada_por_usuario > 0 ? 'Ya reservada' : classItem.disponibles <= 0 ? 'Sin cupo' : 'Reservar esta clase'}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <p className='booking-muted'>No hay clases futuras disponibles en este ciclo.</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+        </>
       )}
     </section>
   )

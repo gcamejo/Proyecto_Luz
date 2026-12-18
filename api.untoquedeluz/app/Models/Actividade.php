@@ -19,4 +19,9 @@ class Actividade extends Model
         'descripcion',
         'horarios'
     ];
+
+    public function encuentros()
+    {
+        return $this->hasMany(ActividadEncuentro::class, 'actividad_id');
+    }
 }

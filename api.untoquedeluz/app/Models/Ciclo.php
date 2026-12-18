@@ -16,6 +16,7 @@ class Ciclo extends Model
         'fecha_fin',
         'clases_por_semana',
         'precio',
+        'precio_clase_individual',
         'activo',
     ];
 
@@ -24,6 +25,7 @@ class Ciclo extends Model
         'fecha_fin' => 'date:Y-m-d',
         'clases_por_semana' => 'integer',
         'precio' => 'decimal:2',
+        'precio_clase_individual' => 'decimal:2',
         'activo' => 'boolean',
     ];
 

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import UploadFile from '../components/UploadFile'
 import { BsArrowLeft } from 'react-icons/bs'
 import { apiAssetUrl } from '../api/axios'
+import EncuentrosAdmin from '../components/EncuentrosAdmin'
 
 import '../Styles/Actividades.css'
 
@@ -115,7 +116,7 @@ const ActividadesEdit = () => {
               <textarea id='descripcion' name='descripcion' value={descripcion} onChange={handleInputChange} rows={5} maxLength={500} />
             </div>
             <div className='actividad-form-field'>
-              <label htmlFor='horarios'>Horarios *</label>
+              <label htmlFor='horarios'>Horarios (opcional)</label>
               <input id='horarios' name='horarios' type='text' value={horarios} onChange={handleInputChange} maxLength={30} />
             </div>
           </div>
@@ -128,6 +129,7 @@ const ActividadesEdit = () => {
           </div>
         </div>
       </form>}
+      {!loading && !loadError && <EncuentrosAdmin actividadId={id} />}
     </section>
     </>
   )

@@ -23,6 +23,7 @@ export const legalContent = {
           'El formulario público `/contacto` recibe nombre, correo electrónico, rubro seleccionado (Yoga o Muebles LED) y mensaje. Esos datos se utilizan para responder la consulta y no se guardan en una tabla propia por la implementación actual.',
           'Para limitar abuso, el servicio público usa transitoriamente la dirección IP como clave de límite (hasta 5 solicitudes por minuto por IP).',
           'Para gestionar clases se asocian a la cuenta las inscripciones, horarios elegidos, reservas, asistencia/falta, cancelaciones y créditos de recuperación con su fecha de vencimiento.',
+          'Para reservar encuentros de actividades, con o sin cuenta, se solicitan correo electrónico y teléfono. Se conservan el encuentro, el estado de la reserva, el precio y la seña publicados, junto con la fecha y versión de aceptación de esta política.',
           'Para administrar cargos y pagos se registran períodos, importes, descuentos, estado, medio de pago, referencia, quién registró la operación y, cuando corresponde, notas y motivos de anulación. Esos campos de texto libre podrían recibir información personal o sensible si alguien la escribe allí.',
           'También se guardan notificaciones de registro con nombre, email y fecha; los tokens de acceso se guardan como hash junto con su titular, permisos y fechas de uso/vencimiento. La tabla legacy `users` contiene además campos de autenticación de dos factores; la API actual autentica con `yoguinis`.',
           'El sistema registra cada aceptación de Privacidad y Términos con la cuenta, el tipo de documento, su versión y la fecha/hora. No guarda la dirección IP en ese registro.',
@@ -58,7 +59,7 @@ export const legalContent = {
         title: 'Conservación y eliminación',
         paragraphs: [
           'Las cuentas con inscripciones, reservas o registros de consentimiento legal no pueden borrarse físicamente desde administración; el sistema rechaza la operación y conserva el historial. Los cargos, pagos y aplicaciones se anulan/cambian de estado en vez de borrarse físicamente. Las clases se archivan con borrado lógico y los créditos vencidos pasan a estado “vencida”, sin eliminar su fila.',
-          'Las notificaciones pueden borrarse manualmente después de leídas. Al eliminar una actividad también se borra su imagen subida correspondiente; reemplazar una imagen no elimina automáticamente la anterior. No hay una purga automática de tokens vencidos, notificaciones, pagos o historial contable implementada por la aplicación.',
+          'Las notificaciones pueden borrarse manualmente después de leídas. Las actividades con encuentros no pueden eliminarse. Al eliminar una actividad permitida también se borra su imagen subida correspondiente; reemplazar una imagen no elimina automáticamente la anterior. No hay una purga automática de tokens vencidos, notificaciones, pagos o historial contable implementada por la aplicación.',
           'El plazo de conservación legal debe completarse con asesoramiento: [COMPLETAR PLAZO EN AÑOS, EJ: 10 AÑOS]. La configuración de producción de logs diarios prevé 7 días; la retención de logs de acceso del hosting depende del proveedor y no se verificó desde este proyecto.',
         ],
       },
@@ -90,8 +91,9 @@ export const legalContent = {
       {
         title: 'Ciclos, horarios e inscripción',
         paragraphs: [
-          'Las clases se organizan en ciclos con fechas, horarios semanales, cupos y precio publicados. Para inscribirse, la persona crea una cuenta, elige la cantidad de horarios indicada para el ciclo y confirma la inscripción. La reserva se genera para las clases futuras disponibles de esos horarios.',
+          'Las clases se organizan en ciclos con fechas, horarios semanales, cupos y precio publicados. Para inscribirse al ciclo, la persona crea una cuenta, elige la cantidad de horarios indicada y confirma la inscripción. También puede reservar clases individuales de los ciclos disponibles al precio individual publicado. Las reservas se generan para cada clase futura disponible.',
           'El ciclo puede pausarse o archivarse por administración. El sistema conserva el historial de clases, reservas e inscripciones.',
+          'Los encuentros de actividades pueden reservarse con o sin cuenta, sujeto a cupo. La reserva queda pendiente de seña y ocupa un lugar hasta que administración la confirme o la dé de baja.',
         ],
       },
       {
@@ -118,6 +120,7 @@ export const legalContent = {
         title: 'Pagos y saldos',
         paragraphs: [
           'La aplicación registra pagos manualmente desde administración; no integra una pasarela de pago ni cobra automáticamente. Los pagos pueden aplicarse a cargos, registrar pagos parciales o generar saldo a favor, que se calcula como dinero recibido menos aplicaciones vigentes. Administración puede aplicar ese saldo a cargos pendientes.',
+          'Para los encuentros de actividades se informa el precio total y la seña; administración verifica la seña y confirma la reserva manualmente.',
           'Los cargos mantienen estados pendiente, parcial, pagado o anulado. El sistema registra vencimientos cuando se informan, pero no calcula intereses, recargos automáticos ni acciones de cobranza por mora.',
         ],
       },

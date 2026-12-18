@@ -114,7 +114,7 @@
   gap: 16px;
 }
 
-.booking-cycle-header h2,
+.booking-cycle-header h3,
 .booking-enrollment h3 {
   margin: 0;
   color: var(--booking-ink);
@@ -138,6 +138,41 @@
   padding: 14px 0 18px;
   color: var(--booking-muted);
   font-size: 13px;
+}
+
+.booking-offer-section {
+  margin-top: 28px;
+}
+
+.booking-individual-classes ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.booking-individual-classes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--booking-line);
+}
+
+.booking-individual-classes li > div {
+  display: grid;
+  gap: 5px;
+}
+
+.booking-individual-classes li strong {
+  font-size: 13px;
+}
+
+.booking-individual-classes li span {
+  color: var(--booking-muted);
+  font-size: 12px;
 }
 
 .booking-cycle-meta span,
@@ -710,6 +745,11 @@
 
   .booking-enroll-footer .booking-button {
     width: 100%;
+  }
+
+  .booking-individual-classes li {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .booking-reservation {

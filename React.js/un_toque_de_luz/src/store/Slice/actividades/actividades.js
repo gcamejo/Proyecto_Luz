@@ -45,18 +45,21 @@ export const { setActividades, setActividad, patchActividad, replaceActividad, r
 
 export default actividadesSlice.reducer
 
-export const getActividades = () => (dispatch) => {
-    dispatch(setActividadesLoading(true))
-    dispatch(setActividadesError(null))
+export const getActividades = ({ silent = false } = {}) => (dispatch) => {
+    if (!silent) {
+        dispatch(setActividadesLoading(true))
+        dispatch(setActividadesError(null))
+    }
     return axios.get(apiEndPoint)
         .then(res => {
             dispatch(setActividades(res.data))
         })
         .catch(error => {
+            if (silent) throw error
             dispatch(setActividadesError(error.response?.data?.message || error.message || 'No se pudieron cargar las actividades.'))
         })
         .finally(() => {
-            dispatch(setActividadesLoading(false))
+            if (!silent) dispatch(setActividadesLoading(false))
         })
 }
 

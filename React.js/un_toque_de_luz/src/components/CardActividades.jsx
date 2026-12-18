@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { deleteActividad } from '../store/Slice/actividades/actividades'
 import { apiAssetUrl } from '../api/axios'
 import WhatsAppLink from './WhatsAppLink'
+import ReservaActividad from './ReservaActividad'
 
 import '../Styles/Actividades.css'
 
@@ -11,7 +12,7 @@ import { useDispatch } from 'react-redux'
 
 
 
-const CardActividades = ({id, name, tit, des, hor, edit}) => {
+const CardActividades = ({id, name, tit, des, hor, edit, encuentros = [], onReserved}) => {
 
 const dispatch = useDispatch()
 const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -64,6 +65,7 @@ const borrarActividad = async (e) =>{
               ariaLabel={`Solicitar turno por WhatsApp para ${tit}`}
             />}
           </div>
+          {!edit && encuentros.length > 0 && <ReservaActividad id={id} titulo={tit} encuentros={encuentros} onReserved={onReserved} />}
         </div>
       </article>
       {confirmingDelete && <div className='actividad-delete-overlay'>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Cargo;
+use App\Models\Clase;
 use App\Models\Ciclo;
 use App\Models\Inscripcion;
 use App\Models\PagoAplicacion;
@@ -42,6 +43,27 @@ class CargoService
         ]);
     }
 
+    public function createForIndividualClass(Inscripcion $inscripcion, Ciclo $ciclo, Clase $class)
+    {
+        if (Money::cents($ciclo->precio_clase_individual) <= 0) {
+            return null;
+        }
+
+        $amount = Money::decimal(Money::cents($ciclo->precio_clase_individual));
+
+        return Cargo::create([
+            'user_id' => $inscripcion->user_id,
+            'inscripcion_id' => $inscripcion->id,
+            'ciclo_id' => $ciclo->id,
+            'periodo' => Carbon::parse($class->fecha->toDateString())->startOfMonth()->toDateString(),
+            'concepto' => 'Clase individual: '.$ciclo->nombre.' · '.$class->fecha->toDateString(),
+            'monto_original' => $amount,
+            'descuento' => '0.00',
+            'monto_final' => $amount,
+            'estado' => Cargo::PENDIENTE,
+        ]);
+    }
+
     public function generateMissingForCycle(Ciclo $ciclo)
     {
         return DB::transaction(function () use ($ciclo) {
@@ -51,6 +73,7 @@ class CargoService
             }
 
             $enrollments = Inscripcion::where('ciclo_id', $cycle->id)
+                ->where('tipo', 'ciclo')
                 ->where('estado', '!=', 'cancelada')
                 ->orderBy('id')
                 ->lockForUpdate()

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ActividadController;
+use App\Http\Controllers\Api\ActividadEncuentroController;
 use App\Http\Controllers\Api\AdminNotificationController;
 use App\Http\Controllers\Api\BookingAdminController;
 use App\Http\Controllers\Api\BookingController;
@@ -43,6 +44,15 @@ Route::get('/public/yoga/cycles', [PublicYogaCyclesController::class, 'index'])-
 Route::post('/public/contact', [PublicContactController::class, 'store'])->middleware('throttle:public-contact');
 
 Route::get('/actividades', [ActividadController::class, 'index'])->middleware('throttle:public');
+Route::post('/actividad-encuentros/{encuentro}/reservas', [ActividadEncuentroController::class, 'reservar'])->middleware('throttle:actividad-reservas');
+
+Route::middleware(['auth:sanctum', 'legal-consent', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/actividades/{actividad}/encuentros', [ActividadEncuentroController::class, 'index']);
+    Route::post('/actividades/{actividad}/encuentros', [ActividadEncuentroController::class, 'store']);
+    Route::patch('/actividad-encuentros/{encuentro}', [ActividadEncuentroController::class, 'update']);
+    Route::get('/actividad-reservas', [ActividadEncuentroController::class, 'reservas']);
+    Route::patch('/actividad-reservas/{reserva}', [ActividadEncuentroController::class, 'updateReserva']);
+});
 
 Route::middleware(['auth:sanctum', 'legal-consent', 'admin'])->prefix('admin/notifications')->group(function () {
     Route::get('/', [AdminNotificationController::class, 'index']);
@@ -76,10 +86,10 @@ Route::middleware(['auth:sanctum', 'legal-consent'])->group(function () {
     
     Route::controller(ActividadController::class)->group(function (){
         Route::post('/actividadesImg', 'storeFile');
-        Route::post('/actividades', 'create');
+        Route::post('/actividades', 'create')->middleware('admin');
         Route::get('/actividades/{id}', 'edit' );
-        Route::patch('/actividades/{id}',  'update' );
-        Route::delete('/actividades/{id}', 'destroy' );
+        Route::patch('/actividades/{id}',  'update' )->middleware('admin');
+        Route::delete('/actividades/{id}', 'destroy' )->middleware('admin');
     });
 
 
@@ -109,6 +119,7 @@ Route::middleware(['auth:sanctum', 'legal-consent'])->prefix('booking')->group(f
     Route::get('/me', [BookingController::class, 'myBookings']);
     Route::get('/credits', [BookingController::class, 'myCredits']);
     Route::post('/cycles/{ciclo}/enroll', [BookingController::class, 'enroll']);
+    Route::post('/classes/{clase}/enroll', [BookingController::class, 'enrollIndividualClass']);
     Route::post('/enrollments/{inscripcion}/cancel', [BookingController::class, 'cancelEnrollment']);
     Route::post('/reservations/{reserva}/cancel', [BookingController::class, 'cancelReservation']);
     Route::get('/recoveries/available-classes', [BookingController::class, 'recoveryClasses']);

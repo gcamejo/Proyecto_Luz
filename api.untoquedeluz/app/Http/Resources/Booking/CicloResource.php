@@ -15,6 +15,7 @@ class CicloResource extends JsonResource
             'fecha_fin' => $this->fecha_fin->toDateString(),
             'clases_por_semana' => $this->clases_por_semana,
             'precio' => $this->precio,
+            'precio_clase_individual' => $this->precio_clase_individual,
             'activo' => $this->activo,
             'clases_count' => $this->when(isset($this->clases_count), $this->clases_count),
             'inscripciones_count' => $this->when(isset($this->inscripciones_count), $this->inscripciones_count),

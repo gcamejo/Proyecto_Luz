@@ -139,11 +139,13 @@ class CycleBookingTest extends TestCase
             'clases_por_semana' => 2,
             'horario_ids' => [$tuesday->id, $thursday->id],
             'precio' => 1000,
+            'precio_clase_individual' => 500,
         ];
 
         $response = $this->postJson('/api/booking/admin/cycles', $payload)
             ->assertCreated()
-            ->assertJsonCount(2, 'horarios');
+            ->assertJsonCount(2, 'horarios')
+            ->assertJsonPath('precio_clase_individual', '500.00');
 
         $cycleId = $response->json('id');
         $this->assertDatabaseHas('ciclo_horarios', ['ciclo_id' => $cycleId, 'horario_id' => $tuesday->id]);
@@ -334,6 +336,82 @@ class CycleBookingTest extends TestCase
 
         $this->assertDatabaseMissing('inscripciones', ['user_id' => $student->id, 'ciclo_id' => $cycle->id]);
         $this->assertDatabaseCount('reservas', 0);
+    }
+
+    public function test_student_can_book_one_individual_class_at_its_configured_price()
+    {
+        $cycle = $this->cycle('2026-10-01', '2026-10-02');
+        $cycle->update(['precio_clase_individual' => '2500.00']);
+        $class = $this->makeClass($cycle, $this->schedule(4), '2026-10-01', '10:00:00');
+        $student = $this->yoguini();
+        $this->actingAs($student, 'sanctum');
+
+        $this->getJson('/api/booking/cycles/active')
+            ->assertOk()
+            ->assertJsonPath('0.precio_clase_individual', '2500.00');
+
+        $response = $this->postJson("/api/booking/classes/{$class->id}/enroll")
+            ->assertCreated()
+            ->assertJsonPath('tipo', 'individual')
+            ->assertJsonPath('precio', '2500.00');
+        $enrollmentId = $response->json('id');
+
+        $this->assertDatabaseHas('inscripciones', [
+            'id' => $enrollmentId,
+            'user_id' => $student->id,
+            'ciclo_id' => $cycle->id,
+            'clase_id' => $class->id,
+            'tipo' => 'individual',
+            'precio' => '2500.00',
+        ]);
+        $this->assertDatabaseHas('reservas', [
+            'inscripcion_id' => $enrollmentId,
+            'user_id' => $student->id,
+            'clase_id' => $class->id,
+            'tipo' => 'individual',
+            'estado' => 'reservada',
+        ]);
+        $this->assertDatabaseHas('cargos', [
+            'inscripcion_id' => $enrollmentId,
+            'monto_original' => '2500.00',
+            'monto_final' => '2500.00',
+        ]);
+        $this->getJson('/api/booking/me')
+            ->assertOk()
+            ->assertJsonPath('inscripciones.0.tipo', 'individual')
+            ->assertJsonPath('inscripciones.0.reservas.0.tipo', 'individual');
+
+        $this->postJson("/api/booking/classes/{$class->id}/enroll")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['clase_id']);
+        $this->assertDatabaseCount('inscripciones', 1);
+        $this->assertDatabaseCount('reservas', 1);
+
+        $reservationId = $response->json('reservas.0.id');
+        $this->postJson("/api/booking/reservations/{$reservationId}/cancel")->assertOk();
+        $this->assertDatabaseHas('inscripciones', ['id' => $enrollmentId, 'estado' => 'cancelada']);
+    }
+
+    public function test_student_can_book_multiple_individual_classes_in_the_same_cycle()
+    {
+        $cycle = $this->cycle('2026-10-01', '2026-10-09');
+        $cycle->update(['precio_clase_individual' => '2500.00']);
+        $schedule = $this->schedule(4);
+        $first = $this->makeClass($cycle, $schedule, '2026-10-01', '10:00:00');
+        $second = $this->makeClass($cycle, $schedule, '2026-10-08', '10:00:00');
+        $student = $this->yoguini();
+        $this->actingAs($student, 'sanctum');
+
+        $this->postJson("/api/booking/classes/{$first->id}/enroll")->assertCreated();
+        $this->postJson("/api/booking/classes/{$second->id}/enroll")->assertCreated();
+        $this->postJson("/api/booking/classes/{$first->id}/enroll")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['clase_id']);
+
+        $this->assertSame(2, Inscripcion::where('user_id', $student->id)
+            ->where('ciclo_id', $cycle->id)->count());
+        $this->assertDatabaseCount('reservas', 2);
+        $this->assertDatabaseCount('cargos', 2);
     }
 
     public function test_cancellation_creates_credit_only_when_minimum_notice_is_met()

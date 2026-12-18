@@ -41,6 +41,7 @@ class ClaseResource extends JsonResource
             'reservas' => ReservaResource::collection($this->whenLoaded('reservas')),
             'ocupados' => $this->when(isset($this->ocupados), $this->ocupados),
             'disponibles' => $this->when(isset($this->disponibles), $this->disponibles),
+            'reservada_por_usuario' => $this->when(isset($this->reservada_por_usuario), $this->reservada_por_usuario),
             'puede_completarse' => $this->when(isset($this->puede_completarse), $this->puede_completarse),
         ];
     }

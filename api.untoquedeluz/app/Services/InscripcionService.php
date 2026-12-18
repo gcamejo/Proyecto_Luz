@@ -25,7 +25,7 @@ class InscripcionService
             if (count($scheduleIds) !== (int) $ciclo->clases_por_semana) {
                 $this->fail('horario_ids', 'Select exactly the number of weekly classes required by this cycle.');
             }
-            if (Inscripcion::where('user_id', $yoguini->id)->where('ciclo_id', $ciclo->id)->exists()) {
+            if (Inscripcion::where('user_id', $yoguini->id)->where('ciclo_id', $ciclo->id)->where('tipo', 'ciclo')->exists()) {
                 $this->fail('ciclo_id', 'You are already enrolled in this cycle.');
             }
 
@@ -63,7 +63,7 @@ class InscripcionService
                 ->lockForUpdate()
                 ->get();
 
-            if (Inscripcion::where('user_id', $yoguini->id)->where('ciclo_id', $ciclo->id)->exists()) {
+            if (Inscripcion::where('user_id', $yoguini->id)->where('ciclo_id', $ciclo->id)->where('tipo', 'ciclo')->exists()) {
                 $this->fail('ciclo_id', 'You are already enrolled in this cycle.');
             }
 
@@ -109,6 +109,7 @@ class InscripcionService
             $enrollment = Inscripcion::create([
                 'user_id' => $yoguini->id,
                 'ciclo_id' => $ciclo->id,
+                'tipo' => 'ciclo',
                 'estado' => 'activa',
                 'precio' => $ciclo->precio,
             ]);

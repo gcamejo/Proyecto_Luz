@@ -24,6 +24,7 @@ class CycleRequest extends FormRequest
             'horario_ids' => $this->isMethod('post') ? 'required|array|min:1' : 'sometimes|required|array|min:1',
             'horario_ids.*' => 'required|integer|distinct|exists:horarios,id',
             'precio' => $required.'|numeric|min:0|max:99999999.99',
+            'precio_clase_individual' => $required.'|numeric|min:0|max:99999999.99',
             'activo' => 'sometimes|boolean',
         ];
     }

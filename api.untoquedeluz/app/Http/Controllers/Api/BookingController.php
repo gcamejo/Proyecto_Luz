@@ -16,6 +16,7 @@ use App\Models\Inscripcion;
 use App\Models\Recuperacion;
 use App\Models\Reserva;
 use App\Services\InscripcionService;
+use App\Services\InscripcionIndividualService;
 use App\Services\RecuperacionService;
 use App\Services\ReservaService;
 use Carbon\Carbon;
@@ -23,12 +24,12 @@ use Illuminate\Http\Request;
 
 class BookingController extends Controller
 {
-    public function activeCycles()
+    public function activeCycles(Request $request)
     {
         $today = Carbon::now(config('app.timezone'))->toDateString();
         $cycles = Ciclo::where('activo', true)
             ->whereDate('fecha_fin', '>=', $today)
-            ->with(['clases' => function ($query) {
+            ->with(['clases' => function ($query) use ($request) {
                 $now = Carbon::now(config('app.timezone'));
                 $query->where('estado', 'programada')
                     ->where(function ($future) use ($now) {
@@ -39,6 +40,10 @@ class BookingController extends Controller
                             });
                     })
                     ->with('horario')
+                    ->withCount(['reservas as reservada_por_usuario' => function ($reservations) use ($request) {
+                        $reservations->where('user_id', $request->user()->id)
+                            ->whereIn('estado', ['reservada', 'asistio']);
+                    }])
                     ->withCount(['reservas as ocupados' => function ($reservations) {
                     $reservations->whereIn('estado', ['reservada', 'asistio']);
                 }])->orderBy('fecha')->orderBy('hora_inicio');
@@ -59,6 +64,11 @@ class BookingController extends Controller
         $validated = $request->validated();
         $enrollment = $inscripciones->enroll($request->user(), $ciclo, $validated['horario_ids']);
         return response()->json($enrollment, 201);
+    }
+
+    public function enrollIndividualClass(Request $request, Clase $clase, InscripcionIndividualService $inscripciones)
+    {
+        return response()->json($inscripciones->enroll($request->user(), $clase), 201);
     }
 
     public function myBookings(Request $request)

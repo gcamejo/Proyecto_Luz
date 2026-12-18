@@ -1,6 +1,37 @@
 # Guía vigente de producción — Un Toque de Luz
 
-Actualizada: 2026-12-03. API Laravel 13.45 / PHP 8.3 (rama `upgrade/laravel-13`; estado previo en la etiqueta `laravel12-final`); frontend React/Vite. Esta es la única guía operativa vigente. Las notas anteriores se consideran históricas y no deben usarse para desplegar.
+Actualizada: 2026-12-18. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Los resultados históricos se identifican por fecha y no sustituyen las verificaciones de un nuevo despliegue.
+
+## Reservas de clases individuales
+
+- En la pantalla de reservas, **Ciclos** y **Clases individuales** aparecen en secciones separadas, con tarjetas del mismo formato. El ciclo conserva su precio y su inscripción por horarios fijos; cada ciclo tiene además un precio independiente por clase individual.
+- Administración configura el precio individual al crear o editar cada ciclo. Los ciclos existentes quedan sin ese precio hasta que se configure; mientras tanto, la pantalla informa que no está disponible e impide reservar individualmente.
+- El alumno puede elegir varias clases futuras del mismo ciclo con cupo. Cada reserva individual genera una inscripción, una reserva y, si el precio es mayor que cero, un cargo por el precio vigente al reservar. No se permite duplicar una reserva de la misma clase. Las reservas se muestran en **Mis reservas** y en el listado administrativo de clases y alumnos.
+- Al cancelar una reserva individual se aplican las reglas existentes de aviso y recuperación; el cargo se conserva como historial. La inscripción al ciclo completo y la reserva individual utilizan los mismos cupos.
+- API autenticada: `GET /api/booking/cycles/active` informa las clases, cupos y precio individual; `POST /api/booking/classes/{clase}/enroll` registra la inscripción individual. El backend valida ciclo activo, precio configurado, fecha futura, cupo y reserva previa.
+
+### Estado de la migración y despliegue
+
+- La migración `2026_12_18_000000_add_individual_class_booking` se aplicó correctamente en la base local configurada el 2026-12-18. Se verificaron la clave foránea de clase y los índices de `inscripciones`; reemplaza la restricción anterior de una inscripción por alumno y ciclo para permitir varias clases individuales.
+- El primer intento local falló porque `precio_clase_individual` ya existía tras una aplicación parcial. La migración se ajustó para continuar desde ese estado sin borrar datos y se completó después. No se comprobó su aplicación en producción.
+- Antes de desplegar, respaldar la base y aplicar la migración pendiente en el entorno de destino mediante el procedimiento disponible. Si el hosting no ofrece consola, definir con el proveedor un procedimiento de migración seguro antes de publicar; el volcado inicial histórico descrito más abajo no demuestra que incluya esta migración.
+- No revertir esta migración a ciegas: restaurar la restricción anterior puede fallar si ya hay varias inscripciones del mismo alumno en un ciclo. Ante una reversión, respaldar y conciliar los datos antes de decidir el procedimiento.
+
+### Verificaciones realizadas
+
+- `php artisan test --filter=CycleBookingTest`: 38 pruebas aprobadas, incluida la reserva de dos clases individuales del mismo ciclo y el rechazo de duplicados.
+- `node --test tests\bookingStudent.test.js tests\cycleRegistrationFlow.test.js`: 4 pruebas aprobadas para las secciones, precios y flujo de selección.
+- `npm run build`: correcto. En una ejecución anterior de `npm test` hubo 38 pruebas aprobadas y una fallida ajena a reservas en `mueblesLed.test.js`; no se repitió la suite completa después del cambio de pantalla.
+- Las pruebas de concurrencia MySQL se omitieron en la suite ejecutada; no se verificó concurrencia de reservas individuales. `npm run check:legal` sigue fallando por los diez marcadores legales pendientes indicados abajo.
+
+## Reservas de actividades
+
+- Administración define encuentros con fecha, horario, cupo, precio total y seña. Las actividades sin encuentros configurados continúan siendo informativas.
+- La reserva de un encuentro solicita correo, teléfono y aceptación de privacidad; no requiere una cuenta. El botón de WhatsApp conserva su comportamiento anterior.
+- Las reservas de todas las actividades se administran juntas. Una reserva pendiente de seña ocupa cupo sin vencimiento automático; administración confirma la seña manualmente o cancela la reserva para liberar el lugar. No hay pago online.
+- Los datos de contacto y el historial de reservas requieren acceso restringido a administración. El texto legal continúa en borrador y debe revisarse antes de publicar.
+- La migración `2026_12_18_010000_create_actividad_booking_tables` se aplicó correctamente en la base MySQL local el 2026-12-18 (lote 13); también se probó en SQLite temporal. No se verificó en producción. Respaldar la base de destino y aplicar las migraciones pendientes antes de habilitar la función.
+- En una prueba integrada con base temporal se creó una actividad con encuentro, se reservó como invitado y se confirmó y canceló la reserva desde administración; se comprobó que la cancelación libera el cupo. No se verificó la concurrencia contra MySQL.
 
 ## Entorno y configuración
 
@@ -157,6 +188,7 @@ Restauración segura: primero importar a una base nueva, verificar que las tabla
 - [ ] Descargar el JSON de perfil y confirmar que solo contiene los datos de la cuenta autenticada, sin credenciales.
 - [ ] Solicitar supresión y confirmar aviso interno a administración; verificar que la solicitud no borra la cuenta automáticamente.
 - [ ] Reservar una clase; cancelar con 24 horas de margen y verificar crédito/mes de vencimiento; repetir con menos de 24 horas y comprobar que no se crea crédito.
+- [ ] Configurar el precio individual de un ciclo, comprobar que se muestra por separado del precio del ciclo y reservar dos clases distintas; verificar ambos cargos y el rechazo de la misma clase duplicada.
 - [ ] Usar un crédito de recuperación y confirmar que solo permite clases futuras del mes válido.
 - [ ] Como admin, registrar un pago parcial y comprobar saldo pendiente; registrar excedente y comprobar saldo a favor; aplicar ese saldo a otro cargo.
 - [ ] Confirmar aviso interno al administrador al registrar usuario y entrega de correo vía Resend; revisar que SSL permanece verificado y que las credenciales no aparecen en logs.
@@ -167,9 +199,9 @@ Restauración segura: primero importar a una base nueva, verificar que las tabla
 
 Conservar el ZIP del release anterior y los backups previos de base e imágenes hasta completar la checklist. Si falla solo el código, restaurar el document root al release anterior preservando `imagenes-sitio/` y `public/storage/` de API; conciliar cualquier subida posterior al backup. Un frontend anterior puede necesitar además los archivos originales en `/img/`, incluido `/img/ActiYoga.jpg`. Si hay corrupción de datos, pausar escrituras, restaurar el backup a una base nueva, validar y cambiar el `.env` privado a esa base. No borrar el release ni el backup anterior durante la ventana de verificación.
 
-## Total real de tests
+## Tests históricos de la migración Laravel 12 → 13
 
-Migración 12 → 13 (2026-12-03). Total real actual de la suite Laravel: **112 tests = 110 aprobados + 2 omitidos** (714 assertions). Los 2 omitidos son las pruebas de concurrencia contra MySQL, que solo corren con sus guardas.
+Migración 12 → 13 (2026-12-03). En esa fecha la suite Laravel registró **112 tests = 110 aprobados + 2 omitidos** (714 assertions). Los 2 omitidos son las pruebas de concurrencia contra MySQL, que solo corren con sus guardas. Para las verificaciones posteriores de reservas individuales, consultar la sección correspondiente al inicio.
 
 | Verificación | Antes (Laravel 12.70 / PHPUnit 11.5) | Después (Laravel 13.45 / PHPUnit 12.5) |
 |---|---:|---:|

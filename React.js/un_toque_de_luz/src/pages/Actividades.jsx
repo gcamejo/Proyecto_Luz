@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import CardActividades from '../components/CardActividades'
+import ReservasActividadesAdmin from '../components/ReservasActividadesAdmin'
 
 import '../Styles/Actividades.css'
 
@@ -13,6 +14,17 @@ import {  BsPlusCircleFill } from 'react-icons/bs'
 const Actividades = ({admin}) => {
   
   const dispatch = useDispatch()
+  const [refreshError, setRefreshError] = useState('')
+  const [reservationNotice, setReservationNotice] = useState('')
+  const refreshAfterReservation = async titulo => {
+    setReservationNotice(`Reserva para ${titulo} registrada, pendiente de seña. No se realizó ningún pago.`)
+    try {
+      await dispatch(getActividades({ silent: true }))
+      setRefreshError('')
+    } catch {
+      setRefreshError('La reserva se registró, pero no se pudo actualizar la disponibilidad. Recargá la página.')
+    }
+  }
     
   const {actividades, isLoading, error} = useSelector((estado => estado.actividades))
   
@@ -36,6 +48,8 @@ const Actividades = ({admin}) => {
           </Link>}
         </header>
 
+        {reservationNotice && <p className='actividades-empty' role='status'>{reservationNotice}</p>}
+        {refreshError && <p className='actividades-empty' role='alert'>{refreshError}</p>}
         {isLoading ? (
           <div className='actividades-loading' role='status' aria-live='polite'>
             <div className='actividades-loading-label'>
@@ -66,9 +80,12 @@ const Actividades = ({admin}) => {
               des={actividad.descripcion}
               hor={actividad.horarios}
               edit={admin}
+              encuentros={actividad.encuentros || []}
+              onReserved={refreshAfterReservation}
             />
           ))}
         </div> : <p className='actividades-empty'>Próximamente vas a encontrar nuevas actividades.</p>}
+        {admin && <ReservasActividadesAdmin />}
     </section>
     
    </>

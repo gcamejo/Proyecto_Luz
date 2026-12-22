@@ -38,6 +38,7 @@ import TurnosClases from "./TurnosClases"
 import YogaProgram from "./YogaProgram"
 import YogaInicio from "./YogaInicio"
 import MueblesLed from "./MueblesLed"
+import BalanceFitboard from "./BalanceFitboard"
 import Perfil from "./Perfil"
 import LegalPage from "./LegalPage"
 import Contacto from "./Contacto"
@@ -73,6 +74,7 @@ return (
                   <Route path="/comenzar-yoga" element={<YogaProgram/>}/>
                   <Route path="/yoga" element={<YogaProgram/>}/>
                   <Route path="/muebles-led" element={<MueblesLed/>}/>
+                  <Route path="/balance-fitboard" element={<BalanceFitboard/>}/>
                   <Route path="/actividades" element={<Actividades admin={false}/>}/>
                   <Route path="/contacto" element={<Contacto/>}/>
                   <Route path="/login" element={<Login/>}/>

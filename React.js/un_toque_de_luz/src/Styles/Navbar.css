@@ -69,6 +69,12 @@
     background: #e7ede3;
 }
 
+.site-navbar .nav-link.site-nav-balance { display: flex; background: #e2dacf; }
+.site-navbar .nav-link.site-nav-balance:hover,
+.site-navbar .nav-link.site-nav-balance:focus-visible,
+.site-navbar .nav-link.site-nav-balance.active { background: #d3c7b9; }
+.site-nav-balance img { display: block; max-width: 110px; max-height: 42px; width: auto; height: auto; }
+
 .site-navbar .nav-link.site-nav-led {
     gap: 8px;
     color: #f6f2e8;
@@ -201,7 +207,7 @@
     box-shadow: 0 0 0 3px rgba(82, 116, 93, .18);
 }
 
-@media (max-width: 991px) {
+@media (max-width: 1199px) {
     .site-navbar {
         min-height: 70px;
     }

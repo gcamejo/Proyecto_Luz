@@ -14,6 +14,7 @@ test('cycle and individual bookings appear in separate sections with their own p
     const cycle = {
       id: 1,
       nombre: 'Yoga octubre',
+      tipo: 'yoga',
       fecha_inicio: '2026-10-01',
       fecha_fin: '2026-10-31',
       clases_por_semana: 1,
@@ -31,12 +32,14 @@ test('cycle and individual bookings appear in separate sections with their own p
         horario: { id: 3, dia_semana: 4, hora_inicio: '10:00:00', duracion_min: 60 },
       }],
     }
-    const render = cycles => renderToStaticMarkup(
+    const render = (cycles, location = '/reservarCiclo?ciclo_id=1') => renderToStaticMarkup(
       React.createElement(SWRConfig, { value: { revalidateOnMount: false, fallback: { 'api/booking/cycles/active': cycles } } },
-        React.createElement(StaticRouter, { location: '/reservarCiclo?ciclo_id=1' }, React.createElement(BookingStudent)))
+        React.createElement(StaticRouter, { location }, React.createElement(BookingStudent)))
     )
 
     const html = render([cycle])
+    assert.match(html, /href="#booking-cycles-title">Elegir un ciclo/)
+    assert.match(html, /href="#booking-individual-title">Elegir clases individuales/)
     const cyclesSection = html.match(/<section class="booking-offer-section" aria-labelledby="booking-cycles-title">([\s\S]*?)<\/section>/)?.[1]
     const individualSection = html.match(/<section class="booking-offer-section" aria-labelledby="booking-individual-title">([\s\S]*?)<\/section>/)?.[1]
     assert.ok(cyclesSection, html)
@@ -53,6 +56,21 @@ test('cycle and individual bookings appear in separate sections with their own p
     const unpriced = render([{ ...cycle, precio_clase_individual: null }])
     assert.match(unpriced, /Precio no disponible/)
     assert.match(unpriced, /<button[^>]*disabled=""[^>]*>Reservar esta clase<\/button>/)
+    const balance = { ...cycle, id: 2, nombre: 'Balance prueba', tipo: 'balance_fitboard' }
+    const other = { ...cycle, id: 3, nombre: 'Otra práctica', tipo: 'otros' }
+    const yoga = render([cycle, balance, other], '/reservarCiclo')
+    assert.match(yoga, /Yoga octubre/)
+    assert.doesNotMatch(yoga, /Balance prueba|Otra práctica/)
+    const preselected = render([cycle, balance], '/reservarCiclo?ciclo_id=2')
+    assert.match(preselected, /Yoga octubre/)
+    assert.doesNotMatch(preselected, /Balance prueba/)
+    const filtered = render([cycle, balance], '/reservarCiclo?tipo=balance_fitboard')
+    assert.match(filtered, /Balance prueba/)
+    assert.doesNotMatch(filtered, /Yoga octubre/)
+    assert.match(render([cycle], '/reservarCiclo?tipo=balance_fitboard'), /No hay ciclos abiertos/)
+    assert.match(render([cycle, other], '/reservarCiclo?tipo=otros'), /Otra práctica/)
+    assert.doesNotMatch(render([cycle, balance], '/reservarCiclo?tipo='), /Yoga octubre|Balance prueba/)
+    assert.match(render([cycle, balance], '/reservarCiclo?tipo='), /La categoría solicitada no es válida/)
   } finally {
     await server.close()
   }

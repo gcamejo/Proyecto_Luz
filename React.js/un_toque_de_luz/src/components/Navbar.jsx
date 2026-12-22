@@ -57,7 +57,7 @@ const handleSubmit = (e) => {
 return (
     
        
-    <nav className="navbar navbar-expand-lg site-navbar">
+    <nav className="navbar navbar-expand-xl site-navbar">
         <div className="container-fluid">
               <Link className="navbar-brand site-nav-identity" to="/" aria-label="Un toque de luz, inicio">
                 <img src="/imagenes-sitio/compartidas/logo_principal.jpg" alt="" width="48" height="48" />
@@ -76,6 +76,11 @@ return (
                 </li>
                 <li className="nav-item">
                   <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/actividades">Actividades</NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink className={({isActive}) => `nav-link site-nav-balance${isActive ? ' active' : ''}`} to="/balance-fitboard" aria-label="Balance Fitboard">
+                    <img src="/imagenes-sitio/balance-fitboard/pestania_menu.png" alt="" />
+                  </NavLink>
                 </li>
                 <li className="nav-item">
                   <NavLink className={({isActive}) => `nav-link site-nav-led${isActive ? ' active' : ''}`} to="/muebles-led">

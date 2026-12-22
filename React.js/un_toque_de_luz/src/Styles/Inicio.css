@@ -23,7 +23,7 @@
 
 .inicio-propuestas-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -66,6 +66,9 @@
   color: #f9f5e9;
   background: radial-gradient(circle at 90% 15%, #455043, transparent 40%), #202a26;
 }
+.inicio-propuesta-balance { background: #ded5c9; }
+.inicio-propuesta-balance .inicio-propuesta-number,
+.inicio-propuesta-balance .inicio-propuesta-link { color: #514840; }
 
 .inicio-propuesta:hover { color: #263630; }
 .inicio-propuesta-led:hover { color: #f9f5e9; }
@@ -83,6 +86,9 @@
 .inicio-propuesta-link { margin-top: auto; color: #294b37; font: 700 14px 'Trebuchet MS', sans-serif; text-decoration: underline; text-underline-offset: 5px; }
 .inicio-propuesta-led .inicio-propuesta-link { color: #f4d9a8; }
 
+@media (max-width: 1000px) {
+  .inicio-propuestas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .inicio-propuestas { padding: 52px 24px; }
   .inicio-propuestas-grid { grid-template-columns: 1fr; }

@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import axios from '../api/axios'
 import useSWR from 'swr'
 import fetcher from '../api/fetcher'
-import { prioritizeCycle } from '../utils/cycleRegistrationFlow'
+import { filtrarCiclosPorTipo, prioritizeCycle } from '../utils/cycleRegistrationFlow'
 import { BsCalendar2Week, BsClock, BsPeople } from 'react-icons/bs'
 import '../Styles/Reservas.css'
 
@@ -26,14 +26,17 @@ const scheduleOptions = cycle => {
 
 const BookingStudent = () => {
   const location = useLocation()
-  const preselectedCycleId = new URLSearchParams(location.search).get('ciclo_id')
+  const params = new URLSearchParams(location.search)
+  const preselectedCycleId = params.get('ciclo_id')
+  const requestedType = params.get('tipo') ?? 'yoga'
+  const invalidType = !['yoga', 'balance_fitboard', 'otros'].includes(requestedType)
   const [selectedSchedules, setSelectedSchedules] = useState({})
   const [savingCycle, setSavingCycle] = useState(null)
   const [savingClass, setSavingClass] = useState(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const { data: cycles = [], error: loadError, isLoading: loading, mutate: refreshCycles } = useSWR('api/booking/cycles/active', fetcher)
-  const displayedCycles = prioritizeCycle(cycles, preselectedCycleId)
+  const displayedCycles = invalidType ? [] : prioritizeCycle(filtrarCiclosPorTipo(cycles, requestedType), preselectedCycleId)
 
   const toggleSchedule = (cycleId, scheduleId) => {
     setSelectedSchedules(current => {
@@ -81,18 +84,23 @@ const BookingStudent = () => {
   }
 
   return (
-    <section className='booking-page' aria-labelledby='booking-title'>
+    <section className='booking-page booking-student-page' aria-labelledby='booking-title'>
       <header className='booking-heading'>
         <p className='booking-eyebrow'>Práctica semanal</p>
-        <h1 id='booking-title'>Reservá tus clases</h1>
+        <h1 id='booking-title'>{requestedType === 'balance_fitboard' ? 'Reservá tus clases de Balance Fitboard' : requestedType === 'yoga' ? 'Reservá tus clases de Yoga' : 'Reservá tus clases'}</h1>
         <p>Inscribite a un ciclo con días fijos o elegí clases individuales.</p>
       </header>
       {(error || loadError) && <p className='booking-message booking-message-error' role='alert'>{error || requestError(loadError)}</p>}
+      {invalidType && <p className='booking-message booking-message-error' role='alert'>La categoría solicitada no es válida.</p>}
       {notice && <p className='booking-message booking-message-success' role='status'>{notice}</p>}
-      {loading ? <p className='booking-message' role='status'>Cargando ciclos disponibles...</p> : cycles.length === 0 ? (
+      {loading ? <p className='booking-message' role='status'>Cargando ciclos disponibles...</p> : displayedCycles.length === 0 ? (
         <div className='booking-empty'><h2>No hay ciclos abiertos</h2><p>Cuando haya nuevas fechas disponibles, aparecerán acá.</p></div>
       ) : (
         <>
+        <nav className='booking-choice-nav' aria-label='Opciones de reserva'>
+          <a href='#booking-cycles-title'>Elegir un ciclo <span aria-hidden='true'>↓</span></a>
+          <a href='#booking-individual-title'>Elegir clases individuales <span aria-hidden='true'>↓</span></a>
+        </nav>
         <section className='booking-offer-section' aria-labelledby='booking-cycles-title'>
           <div className='booking-section-heading'>
             <div><p className='booking-eyebrow'>Días fijos</p><h2 id='booking-cycles-title'>Ciclos</h2></div>
@@ -111,8 +119,9 @@ const BookingStudent = () => {
                     <p className='booking-eyebrow'>{isPreselected ? 'Ciclo seleccionado' : 'Ciclo'}</p>
                     <h3>{cycle.nombre}</h3>
                   </div>
-                  <p className='booking-price'>${Number(cycle.precio).toLocaleString('es-AR')}</p>
+                  <div className='booking-price-block'><span>Precio del ciclo</span><p className='booking-price'>${Number(cycle.precio).toLocaleString('es-AR')}</p></div>
                 </div>
+                {cycle.descripcion && <p className='booking-muted'>{cycle.descripcion}</p>}
                 <div className='booking-cycle-meta'>
                   <span><BsCalendar2Week aria-hidden='true' /> {formatDate(cycle.fecha_inicio)} a {formatDate(cycle.fecha_fin)}</span>
                   <span><BsPeople aria-hidden='true' /> {cycle.clases_por_semana} {cycle.clases_por_semana === 1 ? 'día fijo' : 'días fijos'} por semana</span>
@@ -170,13 +179,16 @@ const BookingStudent = () => {
                     <p className='booking-eyebrow'>Clase individual</p>
                     <h3>{cycle.nombre}</h3>
                   </div>
-                  {cycle.precio_clase_individual == null
-                    ? <p className='booking-muted'>Precio no disponible</p>
-                    : <p className='booking-price'>${Number(cycle.precio_clase_individual).toLocaleString('es-AR')}</p>}
+                  <div className='booking-price-block'>
+                    <span>Precio por clase</span>
+                    {cycle.precio_clase_individual == null
+                      ? <p className='booking-muted'>Precio no disponible</p>
+                      : <p className='booking-price'>${Number(cycle.precio_clase_individual).toLocaleString('es-AR')}</p>}
+                  </div>
                 </div>
+                {cycle.descripcion && <p className='booking-muted'>{cycle.descripcion}</p>}
                 <div className='booking-cycle-meta'>
                   <span><BsCalendar2Week aria-hidden='true' /> {formatDate(cycle.fecha_inicio)} a {formatDate(cycle.fecha_fin)}</span>
-                  <span>Precio por clase</span>
                 </div>
                 <div className='booking-individual-classes'>
                   {cycle.clases?.length ? (

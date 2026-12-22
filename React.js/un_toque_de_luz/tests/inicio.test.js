@@ -10,19 +10,21 @@ import { createServer } from 'vite'
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
-test('home renders exactly two whole-card links to the independent pages', async () => {
+test('home renders whole-card links to the three proposals', async () => {
   const server = await createServer({ configFile: false, envFile: false, server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   try {
     const { default: Inicio } = await server.ssrLoadModule('/src/pages/Inicio.jsx')
     const html = renderToStaticMarkup(React.createElement(StaticRouter, { location: '/' }, React.createElement(Inicio)))
     const links = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map(match => match[0])
-    assert.equal(links.length, 2)
+    assert.equal(links.length, 3)
     assert.match(links[0], /class="inicio-propuesta inicio-propuesta-bienestar"[^>]*href="\/inicio-yoga"/)
     assert.match(links[0], /<h2 id="inicio-yoga">Yoga<\/h2>/)
     assert.match(links[0], /<img class="inicio-propuesta-logo" src="\/imagenes-sitio\/yoga\/logo_yoga\.png" alt=""/)
-    assert.match(links[1], /class="inicio-propuesta inicio-propuesta-led"[^>]*href="\/muebles-led"/)
-    assert.match(links[1], /<h2 id="inicio-led">Muebles LED<\/h2>/)
-    assert.match(links[1], /<span class="inicio-propuesta-logo inicio-propuesta-logo-led"><img src="\/imagenes-sitio\/muebles-led\/logo_muebles_led\.png" alt=""/)
+    assert.match(links[1], /class="inicio-propuesta inicio-propuesta-balance"[^>]*href="\/balance-fitboard"/)
+    assert.match(links[1], /<h2 id="inicio-balance">Balance Fitboard<\/h2>/)
+    assert.match(links[2], /class="inicio-propuesta inicio-propuesta-led"[^>]*href="\/muebles-led"/)
+    assert.match(links[2], /<h2 id="inicio-led">Muebles LED<\/h2>/)
+    assert.match(links[2], /<span class="inicio-propuesta-logo inicio-propuesta-logo-led"><img src="\/imagenes-sitio\/muebles-led\/logo_muebles_led\.png" alt=""/)
     assert.match(read('src/pages/App.jsx'), /path="\/comenzar-yoga" element={<YogaProgram\/>}/)
     assert.match(read('src/pages/App.jsx'), /path="\/yoga" element={<YogaProgram\/>}/)
     assert.match(read('src/pages/App.jsx'), /path="\/inicio-yoga" element={<YogaInicio\/>}/)

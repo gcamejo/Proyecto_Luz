@@ -1,12 +1,16 @@
 export const seoContent = {
   siteName: 'Un toque de Luz',
   locale: 'es_AR',
-  defaultDescription: 'Un toque de Luz: yoga, bienestar y muebles LED para eventos. Descubrí nuestras propuestas.',
+  defaultDescription: 'Un toque de Luz: yoga, Balance Fitboard, bienestar y muebles LED para eventos. Descubrí nuestras propuestas.',
   keywords: 'yoga, constelaciones, cuencos, cuencoterapia, respiraciones, bienestar, muebles LED, eventos',
   routes: {
     '/': {
-      title: 'Yoga, bienestar y muebles LED para eventos | Un toque de Luz',
-      description: 'Descubrí nuestras dos propuestas: yoga y bienestar para volver a vos, y muebles LED para tus eventos.',
+      title: 'Yoga, Balance Fitboard y muebles LED | Un toque de Luz',
+      description: 'Descubrí yoga, Balance Fitboard y muebles LED para tus eventos.',
+    },
+    '/balance-fitboard': {
+      title: 'Balance Fitboard: clases y horarios | Un toque de Luz',
+      description: 'Conocé las clases de Balance Fitboard, consultá los horarios disponibles y reservá tu lugar.',
     },
     '/muebles-led': {
       title: 'Muebles LED para eventos | Un toque de Luz',

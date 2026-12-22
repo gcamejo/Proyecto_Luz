@@ -145,9 +145,12 @@
 .yoga-cycle-schedules li { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--yoga-line); font-family: 'Trebuchet MS', sans-serif; font-size: 14px; }
 .yoga-cycle-schedules time { font-variant-numeric: tabular-nums; font-weight: 700; }
 .yoga-cycle-slot { grid-column: 1 / -1; }
-.yoga-cycle-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; border-top: 1px solid var(--yoga-line); margin-top: 8px; }
-.yoga-program-cycle-link,
+.yoga-cycle-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 18px; border-top: 1px solid var(--yoga-line); margin-top: 8px; color: var(--yoga-ink); background: transparent; }
 .yoga-program-back-inline { color: var(--yoga-leaf); font-family: 'Trebuchet MS', sans-serif; font-size: 14px; font-weight: 700; text-underline-offset: 4px; }
+.yoga-program-cycle-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 3px; color: #fff; background: #315344; font: 700 14px 'Trebuchet MS', sans-serif; text-decoration: none; }
+.yoga-program-cycle-link:hover,
+.yoga-program-cycle-link:focus-visible { color: #fff; background: #243f33; }
+.yoga-program-cycle-link:focus-visible { outline: 2px solid #315344; outline-offset: 3px; }
 .yoga-program-empty { max-width: 1120px; padding: 32px 0; border-top: 1px solid #cfd9ce; border-bottom: 1px solid #cfd9ce; margin: 0 auto; }
 .yoga-program-empty h3 { margin: 0 0 8px; font-size: 24px; font-weight: 400; }
 .yoga-program-empty p { margin: 0; color: var(--yoga-muted); font-family: 'Trebuchet MS', sans-serif; }

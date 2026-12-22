@@ -45,6 +45,14 @@ test('the furniture page is indexable with its own canonical URL and description
   assert.match(resolveSeo('/', origin).description, /muebles LED/)
 })
 
+test('Balance Fitboard has its own indexable page', () => {
+  const balance = resolveSeo('/balance-fitboard', origin)
+  assert.equal(balance.canonical, 'https://example.test/balance-fitboard')
+  assert.equal(balance.robots, 'index, follow')
+  assert.match(balance.title, /Balance Fitboard/)
+  assert.match(readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8'), /\/balance-fitboard<\/loc>/)
+})
+
 test('private and unknown routes are not indexed', () => {
   assert.equal(resolveSeo('/adminReservas', origin).robots, 'noindex, nofollow')
   assert.equal(resolveSeo('/login', origin).robots, 'noindex, nofollow')

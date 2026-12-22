@@ -11,6 +11,8 @@ class CicloResource extends JsonResource
         return [
             'id' => $this->id,
             'nombre' => $this->nombre,
+            'tipo' => $this->tipo,
+            'descripcion' => $this->descripcion,
             'fecha_inicio' => $this->fecha_inicio->toDateString(),
             'fecha_fin' => $this->fecha_fin->toDateString(),
             'clases_por_semana' => $this->clases_por_semana,

@@ -5,11 +5,20 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Ciclo;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 
 class PublicYogaCyclesController extends Controller
 {
-    public function index(Request $request)
+    public function index()
+    {
+        return $this->cycles(Ciclo::TIPO_YOGA);
+    }
+
+    public function balanceFitboard()
+    {
+        return $this->cycles(Ciclo::TIPO_BALANCE_FITBOARD);
+    }
+
+    private function cycles(string $tipo)
     {
         $now = Carbon::now(config('app.timezone'));
         $futureClasses = function ($query) use ($now) {
@@ -24,6 +33,7 @@ class PublicYogaCyclesController extends Controller
         };
 
         $cycles = Ciclo::query()
+            ->where('tipo', $tipo)
             ->where('activo', true)
             ->whereDate('fecha_fin', '>=', $now->toDateString())
             ->whereHas('clases', $futureClasses)
@@ -37,14 +47,15 @@ class PublicYogaCyclesController extends Controller
             ->get();
 
         return response()->json([
-            'cycles' => $cycles->map(function (Ciclo $cycle) {
+            'cycles' => $cycles->map(function (Ciclo $cycle) use ($tipo) {
                 $classes = $cycle->clases->each(function ($class) {
                     $class->setAttribute('disponibles', max(0, $class->cupo - $class->ocupados));
                 });
 
-                return [
+                $data = [
                     'id' => $cycle->id,
                     'nombre' => $cycle->nombre,
+                    'descripcion' => $cycle->descripcion,
                     'fecha_inicio' => $cycle->fecha_inicio->toDateString(),
                     'fecha_fin' => $cycle->fecha_fin->toDateString(),
                     'clases_por_semana' => $cycle->clases_por_semana,
@@ -65,6 +76,22 @@ class PublicYogaCyclesController extends Controller
                         ];
                     })->values(),
                 ];
+
+                if ($tipo === Ciclo::TIPO_BALANCE_FITBOARD) {
+                    $data['precio'] = $cycle->precio;
+                    $data['precio_clase_individual'] = $cycle->precio_clase_individual;
+                    $data['clases'] = $classes->map(function ($class) {
+                        return [
+                            'id' => $class->id,
+                            'fecha' => $class->fecha->toDateString(),
+                            'hora_inicio' => substr($class->hora_inicio, 0, 5),
+                            'duracion_min' => $class->duracion_min,
+                            'disponibles' => $class->disponibles,
+                        ];
+                    })->values();
+                }
+
+                return $data;
             })->values(),
         ]);
     }

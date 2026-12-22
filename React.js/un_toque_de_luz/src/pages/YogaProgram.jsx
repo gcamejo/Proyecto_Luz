@@ -92,6 +92,7 @@ const YogaProgram = () => {
                   {cycle.hay_lugares ? content.available : content.full}
                 </span>
               </header>
+              {cycle.descripcion && <p>{cycle.descripcion}</p>}
               <p className="yoga-cycle-frequency">{content.classesPerWeek.replace('{count}', cycle.clases_por_semana)}</p>
               <h4>{content.scheduleLabel}</h4>
               <ul className="yoga-cycle-schedules" aria-label={content.schedulesLabel}>

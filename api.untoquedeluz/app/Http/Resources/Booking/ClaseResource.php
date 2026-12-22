@@ -23,6 +23,7 @@ class ClaseResource extends JsonResource
                 return [
                     'id' => $this->ciclo->id,
                     'nombre' => $this->ciclo->nombre,
+                    'tipo' => $this->ciclo->tipo,
                     'fecha_inicio' => $this->ciclo->fecha_inicio->toDateString(),
                     'fecha_fin' => $this->ciclo->fecha_fin->toDateString(),
                 ];

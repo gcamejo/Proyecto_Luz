@@ -20,6 +20,7 @@ const FichaCreate = () => {
   const registrationParams = new URLSearchParams(location.search)
   const postRegistrationPath = safeInternalRedirect(registrationParams.get('redirect'))
   const returnPath = safeInternalRedirect(registrationParams.get('volver'))
+  const isBalanceRegistration = postRegistrationPath.startsWith('/reservarCiclo?') && new URLSearchParams(postRegistrationPath.split('?')[1]).get('tipo') === 'balance_fitboard'
   const [values, setValues] = useState({
     nombre: '', apellido: '', direccion: '', numero: '', telefono: '',
     fechaNacimiento: '', email: '', password: '', perfil: 'user'
@@ -59,7 +60,7 @@ const FichaCreate = () => {
       <form className="yoguini-form" onSubmit={handleSubmit}>
         <header className="yoguini-form-heading">
           <p className="yoguinis-eyebrow">Un toque de luz</p>
-          <h1>{isAdminCreate ? 'Nueva ficha' : 'Registro de yoguini'}</h1>
+          <h1>{isAdminCreate ? 'Nueva ficha' : isBalanceRegistration ? 'Crear cuenta' : 'Registro de yoguini'}</h1>
           <p>Completá los datos para crear la ficha.</p>
         </header>
 

@@ -10,8 +10,19 @@ class Ciclo extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const TIPO_YOGA = 'yoga';
+    public const TIPO_BALANCE_FITBOARD = 'balance_fitboard';
+    public const TIPO_OTROS = 'otros';
+
+    protected $attributes = [
+        'tipo' => self::TIPO_YOGA,
+        'descripcion' => null,
+    ];
+
     protected $fillable = [
         'nombre',
+        'tipo',
+        'descripcion',
         'fecha_inicio',
         'fecha_fin',
         'clases_por_semana',

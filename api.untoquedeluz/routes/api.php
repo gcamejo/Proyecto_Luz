@@ -42,6 +42,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::post('/login', [YoguiniController::class, 'login'])->middleware('throttle:login');
 Route::post('/yoguinis', [YoguiniController::class, 'store'])->middleware('throttle:registration');
 Route::get('/public/yoga/cycles', [PublicYogaCyclesController::class, 'index'])->middleware('throttle:public-yoga-cycles');
+Route::get('/public/balance-fitboard/cycles', [PublicYogaCyclesController::class, 'balanceFitboard'])->middleware('throttle:public-yoga-cycles');
 Route::post('/public/contact', [PublicContactController::class, 'store'])->middleware('throttle:public-contact');
 
 Route::get('/actividades', [ActividadController::class, 'index'])->middleware('throttle:public');

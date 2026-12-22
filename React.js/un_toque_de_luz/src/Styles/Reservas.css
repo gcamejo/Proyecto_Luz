@@ -460,7 +460,8 @@
 
 .booking-credit-action select,
 .booking-admin-form input,
-.booking-admin-form select {
+.booking-admin-form select,
+.booking-admin-form textarea {
   min-width: 0;
   min-height: 42px;
   padding: 8px 10px;
@@ -478,7 +479,8 @@
 
 .booking-credit-action select:focus,
 .booking-admin-form input:focus,
-.booking-admin-form select:focus {
+.booking-admin-form select:focus,
+.booking-admin-form textarea:focus {
   border-color: var(--booking-leaf);
   outline: 0;
   box-shadow: 0 0 0 3px rgba(82, 116, 93, .14);
@@ -801,5 +803,201 @@
   .booking-attendance-row {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+.booking-student-page {
+  max-width: 1120px;
+  padding: clamp(20px, 4vw, 48px);
+  border-top: 0;
+  background: #f8f8f2;
+}
+
+.booking-student-page .booking-heading {
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid #d5e0d3;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #e6eee2, #f8f8f2);
+}
+
+.booking-student-page .booking-heading h1 {
+  font-size: clamp(30px, 4vw, 42px);
+}
+
+.booking-student-page .booking-heading > p:last-child {
+  font-size: 15px;
+}
+
+.booking-choice-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.booking-choice-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border: 1px solid #b9cbb9;
+  border-radius: 5px;
+  color: var(--booking-forest);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.booking-choice-nav a:hover,
+.booking-choice-nav a:focus-visible {
+  border-color: var(--booking-forest);
+  color: var(--booking-forest);
+  background: #edf3e9;
+}
+
+.booking-student-page .booking-offer-section {
+  margin-top: 40px;
+}
+
+.booking-student-page .booking-section-heading {
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.booking-student-page .booking-section-heading h2 {
+  font-size: 28px;
+}
+
+.booking-student-page .booking-cycle-list {
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.booking-student-page .booking-cycle {
+  padding: clamp(20px, 3vw, 30px);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(38, 54, 48, .05);
+}
+
+.booking-student-page .booking-cycle-preselected {
+  border-color: var(--booking-leaf);
+  box-shadow: inset 4px 0 0 var(--booking-leaf), 0 6px 20px rgba(38, 54, 48, .05);
+}
+
+.booking-student-page .booking-cycle-header {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.booking-student-page .booking-cycle-header > div:first-child {
+  min-width: 0;
+}
+
+.booking-student-page .booking-cycle-header h3 {
+  overflow-wrap: anywhere;
+  font-size: 25px;
+}
+
+.booking-student-page .booking-cycle-header + .booking-muted {
+  margin-top: 10px;
+}
+
+.booking-price-block {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+}
+
+.booking-price-block > span {
+  color: var(--booking-muted);
+  font-size: 12px;
+}
+
+.booking-student-page .booking-price {
+  font-size: 23px;
+}
+
+.booking-student-page .booking-cycle-meta {
+  gap: 10px 22px;
+  padding: 16px 0 20px;
+  font-size: 14px;
+}
+
+.booking-student-page .booking-schedule-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+}
+
+.booking-student-page .booking-schedule-options legend {
+  float: none;
+  grid-column: 1 / -1;
+}
+
+.booking-student-page .booking-schedule-option {
+  min-width: 0;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  border-radius: 5px;
+}
+
+.booking-student-page .booking-schedule-main strong,
+.booking-student-page .booking-individual-classes li strong {
+  font-size: 14px;
+}
+
+.booking-student-page .booking-schedule-main > span,
+.booking-student-page .booking-schedule-side,
+.booking-student-page .booking-individual-classes li span {
+  font-size: 13px;
+}
+
+.booking-student-page .booking-schedule-option:focus-within {
+  outline: 2px solid var(--booking-forest);
+  outline-offset: 2px;
+}
+
+.booking-student-page .booking-individual-classes ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 10px;
+}
+
+.booking-student-page .booking-individual-classes li {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--booking-line);
+  border-radius: 5px;
+  background: #fcfdfb;
+}
+
+.booking-student-page .booking-individual-classes li > div {
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.booking-student-page .booking-button:focus-visible,
+.booking-choice-nav a:focus-visible {
+  outline: 2px solid var(--booking-forest);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .booking-student-page {
+    margin: 12px auto;
+    padding: 18px 15px 24px;
+  }
+
+  .booking-choice-nav a {
+    flex: 1 1 100%;
+  }
+
+  .booking-student-page .booking-schedule-option {
+    grid-template-columns: 19px minmax(0, 1fr);
+  }
+
+  .booking-student-page .booking-individual-classes li .booking-button {
+    width: 100%;
   }
 }

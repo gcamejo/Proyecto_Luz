@@ -7,7 +7,8 @@ import '../Styles/Reservas.css'
 
 const weekdays = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 const blankSchedule = { dia_semana: '1', hora_inicio: '18:00', duracion_min: '60', nivel: '', profesor: '', cupo: '10', activo: true }
-const blankCycle = { nombre: '', fecha_inicio: '', fecha_fin: '', clases_por_semana: '2', horario_ids: [], precio: '', precio_clase_individual: '' }
+const blankCycle = { nombre: '', tipo: 'yoga', descripcion: '', fecha_inicio: '', fecha_fin: '', clases_por_semana: '2', horario_ids: [], precio: '', precio_clase_individual: '' }
+const tiposCiclo = { yoga: 'Yoga', balance_fitboard: 'Balance Fitboard', otros: 'Otros' }
 const blankHoliday = { fecha: '', descripcion: '' }
 const requestError = error => {
   const validation = error.response?.data?.errors
@@ -118,6 +119,8 @@ const BookingAdmin = () => {
     setEditingCycleId(cycle.id)
     setCycleForm({
       nombre: cycle.nombre,
+      tipo: cycle.tipo,
+      descripcion: cycle.descripcion || '',
       fecha_inicio: cycle.fecha_inicio.slice(0, 10),
       fecha_fin: cycle.fecha_fin.slice(0, 10),
       clases_por_semana: String(cycle.clases_por_semana),
@@ -263,6 +266,10 @@ const BookingAdmin = () => {
           <div className='booking-section-heading'><div><p className='booking-eyebrow'>Período de reserva</p><h2 id='cycles-title'>Ciclos</h2></div></div>
           <form className='booking-admin-form' onSubmit={createCycle}>
             <label className='booking-form-wide'>Nombre del ciclo<input value={cycleForm.nombre} onChange={event => setCycleForm(current => ({ ...current, nombre: event.target.value }))} required maxLength='255' /></label>
+            <label>Tipo de clase<select value={cycleForm.tipo} onChange={event => setCycleForm(current => ({ ...current, tipo: event.target.value }))} required>
+              {Object.entries(tiposCiclo).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select></label>
+            <label className='booking-form-wide'>Descripción (opcional)<textarea value={cycleForm.descripcion} onChange={event => setCycleForm(current => ({ ...current, descripcion: event.target.value }))} maxLength='2000' rows='3' /></label>
             <label>Fecha de inicio<input type='date' value={cycleForm.fecha_inicio} onChange={event => setCycleForm(current => ({ ...current, fecha_inicio: event.target.value }))} required /></label>
             <label>Fecha de fin<input type='date' min={cycleForm.fecha_inicio} value={cycleForm.fecha_fin} onChange={event => setCycleForm(current => ({ ...current, fecha_fin: event.target.value }))} required /></label>
             <label>Clases por semana<input type='number' min='1' max='7' value={cycleForm.clases_por_semana} onChange={event => setCycleForm(current => ({ ...current, clases_por_semana: event.target.value }))} required /></label>
@@ -307,7 +314,7 @@ const BookingAdmin = () => {
           <div className='booking-admin-list'>
             {cycles.map(cycle => (
               <div className='booking-admin-list-row' key={cycle.id}>
-                <div><strong>{cycle.nombre}</strong><span>{formatDate(cycle.fecha_inicio)} a {formatDate(cycle.fecha_fin)} · {cycle.clases_por_semana} días/semana · Ciclo: ${Number(cycle.precio).toLocaleString('es-AR')} · Individual: {cycle.precio_clase_individual == null ? 'Sin configurar' : `$${Number(cycle.precio_clase_individual).toLocaleString('es-AR')}`}</span><small>{(cycle.horarios || []).map(schedule => `${weekdays[schedule.dia_semana]} ${schedule.hora_inicio.slice(0, 5)}`).join(' · ') || 'Sin horarios seleccionados'}</small><small>{cycle.clases_count} clases ({cycle.clases_programadas_count} programadas) · {cycle.inscripciones_count} inscripciones</small></div>
+                <div><strong>{cycle.nombre}</strong><span>{tiposCiclo[cycle.tipo]} · {formatDate(cycle.fecha_inicio)} a {formatDate(cycle.fecha_fin)} · {cycle.clases_por_semana} días/semana · Ciclo: ${Number(cycle.precio).toLocaleString('es-AR')} · Individual: {cycle.precio_clase_individual == null ? 'Sin configurar' : `$${Number(cycle.precio_clase_individual).toLocaleString('es-AR')}`}</span>{cycle.descripcion && <small>{cycle.descripcion}</small>}<small>{(cycle.horarios || []).map(schedule => `${weekdays[schedule.dia_semana]} ${schedule.hora_inicio.slice(0, 5)}`).join(' · ') || 'Sin horarios seleccionados'}</small><small>{cycle.clases_count} clases ({cycle.clases_programadas_count} programadas) · {cycle.inscripciones_count} inscripciones</small></div>
                 <div className='booking-row-actions'>
                   <button className='booking-text-button' type='button' disabled={Boolean(saving)} onClick={() => editCycle(cycle)}>Editar</button>
                   <button className='booking-text-button' type='button' disabled={Boolean(saving) || !cycle.horarios?.length} onClick={() => generateCycle(cycle)}>{saving === `generate-${cycle.id}` ? 'Generando...' : 'Generar clases'}</button>
@@ -362,7 +369,7 @@ const BookingAdmin = () => {
           <label>Fecha<input type='date' value={classFilters.fecha} onChange={event => setClassFilters(current => ({ ...current, fecha: event.target.value }))} /></label>
           <label>Ciclo<select value={classFilters.ciclo_id} onChange={event => setClassFilters(current => ({ ...current, ciclo_id: event.target.value }))}>
             <option value=''>Todos los ciclos</option>
-            {cycles.map(cycle => <option value={cycle.id} key={cycle.id}>{cycle.nombre}</option>)}
+            {cycles.map(cycle => <option value={cycle.id} key={cycle.id}>{tiposCiclo[cycle.tipo] ?? 'Tipo no disponible'} · {cycle.nombre}</option>)}
           </select></label>
           {(classFilters.fecha || classFilters.ciclo_id) && <button className='booking-text-button' type='button' onClick={() => setClassFilters({ fecha: '', ciclo_id: '' })}>Limpiar filtros</button>}
         </div>
@@ -375,7 +382,7 @@ const BookingAdmin = () => {
                 <article className='booking-admin-class' key={classItem.id}>
                   <div className='booking-admin-class-main'>
                     <strong>{formatClassDate(classItem.fecha)} · {classItem.hora_inicio.slice(0, 5)}</strong>
-                    <span>{classItem.ciclo?.nombre} · {classItem.duracion_min} min</span>
+                    <span>{tiposCiclo[classItem.ciclo?.tipo] ?? 'Tipo no disponible'} · {classItem.ciclo?.nombre ?? 'Ciclo no disponible'} · {classItem.duracion_min} min</span>
                     <small>{classItem.profesor || 'Sin profesor'} · {classItem.nivel || 'Todos los niveles'} · {available}/{classItem.cupo} lugares libres</small>
                   </div>
                   <span className={`booking-status booking-status-${classItem.estado}`}>{classItem.estado}</span>

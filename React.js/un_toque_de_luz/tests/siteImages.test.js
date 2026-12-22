@@ -27,11 +27,12 @@ test('static image references resolve with exact case and legacy files are retai
   const expected = [
     'yoga/principal.jpg', 'yoga/Constelaciones4.jpg', 'yoga/CuencoAgua.png',
     'yoga/Cuencoterapia4.jpg', 'yoga/logo_yoga.png', 'muebles-led/logo_muebles_led.png',
+    'balance-fitboard/logo_balance.jpg', 'balance-fitboard/pestania_menu.png',
     'compartidas/logo_principal.jpg', 'compartidas/logo_luz.jpg', 'compartidas/Logo-gota-de-Agua.jpg',
   ]
   for (const path of expected) assert.ok(existsSync(new URL(`../public/imagenes-sitio/${path}`, import.meta.url)), path)
   for (const file of [
-    'src/pages/Inicio.jsx', 'src/pages/YogaInicio.jsx', 'src/pages/YogaProgram.jsx',
+    'src/pages/Inicio.jsx', 'src/pages/YogaInicio.jsx', 'src/pages/YogaProgram.jsx', 'src/pages/BalanceFitboard.jsx',
     'src/pages/Login.jsx', 'src/components/Navbar.jsx', 'src/components/RutaNovalida.jsx',
     'src/Styles/App.css', 'src/Styles/YogaInicio.css', 'src/Styles/YogaProgram.css',
     'index.html', 'public/sitemap.xml',

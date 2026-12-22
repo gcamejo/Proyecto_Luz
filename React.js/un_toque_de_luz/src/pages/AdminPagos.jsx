@@ -3,6 +3,7 @@ import axios from '../api/axios'
 import useSWR from 'swr'
 import fetcher from '../api/fetcher'
 import ActionModal from '../components/payments/ActionModal'
+import PagosIndependientes from '../components/payments/PagosIndependientes'
 import { METODOS, StatusBadge, currentPeriod, formatDate, formatPeriod, requestError, todayBuenosAires } from '../components/payments/shared'
 import { formatMoney, fromCents, splitPayment, toCents } from '../utils/money'
 import '../Styles/Reservas.css'
@@ -359,7 +360,7 @@ const AdminPagos = () => {
     <main className='booking-page' aria-labelledby='admin-pagos-title'>
       <header className='booking-heading'>
         <p className='booking-eyebrow'>Administración</p>
-        <h1 id='admin-pagos-title'>Pagos de alumnos</h1>
+        <h1 id='admin-pagos-title'>Pagos</h1>
         <p className='booking-muted'>Registro manual de cargos y pagos. No emite comprobantes ni cobra online.</p>
       </header>
 
@@ -403,7 +404,7 @@ const AdminPagos = () => {
             <div className='payment-card'><span>Facturado</span><strong>{formatMoney(summary.facturado)}</strong></div>
             <div className='payment-card'><span>Aplicado al período</span><strong>{formatMoney(summary.aplicado_al_periodo)}</strong></div>
             <div className='payment-card'><span>Pendiente</span><strong>{formatMoney(summary.pendiente)}</strong></div>
-            <div className='payment-card'><span>Cobrado en el mes</span><strong>{formatMoney(summary.cobrado_en_mes)}</strong></div>
+            <div className='payment-card'><span>Cobrado de alumnos en el mes</span><strong>{formatMoney(summary.cobrado_en_mes)}</strong></div>
             <div className='payment-card'><span>Saldo a favor total</span><strong>{formatMoney(summary.saldo_a_favor_total)}</strong></div>
           </div>
         )}
@@ -443,6 +444,7 @@ const AdminPagos = () => {
         )}
       </section>
 
+      <PagosIndependientes periodo={periodo} />
       {detailUserId && <StudentDetail userId={detailUserId} onAction={setDialog} onClose={() => setDetailUserId(null)} />}
       {renderDialog()}
     </main>

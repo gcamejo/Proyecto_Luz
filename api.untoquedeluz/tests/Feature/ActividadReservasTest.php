@@ -42,7 +42,8 @@ class ActividadReservasTest extends TestCase
         $this->assertDatabaseHas('actividad_encuentros', ['actividad_id' => $id, 'precio' => '100.50']);
         $legacy = $this->postJson('/api/actividades', ['titulo' => 'Informativa'])->assertCreated()->json('id');
         $this->assertDatabaseMissing('actividad_encuentros', ['actividad_id' => $legacy]);
-        $this->deleteJson('/api/actividades/'.$id)->assertStatus(409);
+        $this->deleteJson('/api/actividades/'.$id)->assertOk()->assertJsonPath('codigo', 200);
+        $this->assertDatabaseMissing('actividad_encuentros', ['actividad_id' => $id]);
     }
 
     public function test_guest_booking_capacity_duplicate_cancellation_and_snapshot(): void

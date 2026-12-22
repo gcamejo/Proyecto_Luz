@@ -1,6 +1,6 @@
 # Guía vigente de producción — Un Toque de Luz
 
-Actualizada: 2026-12-18. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Los resultados históricos se identifican por fecha y no sustituyen las verificaciones de un nuevo despliegue.
+Actualizada: 2026-12-22. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Los resultados históricos se identifican por fecha y no sustituyen las verificaciones de un nuevo despliegue.
 
 ## Reservas de clases individuales
 
@@ -28,10 +28,20 @@ Actualizada: 2026-12-18. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta 
 
 - Administración define encuentros con fecha, horario, cupo, precio total y seña. Las actividades sin encuentros configurados continúan siendo informativas.
 - La reserva de un encuentro solicita correo, teléfono y aceptación de privacidad; no requiere una cuenta. El botón de WhatsApp conserva su comportamiento anterior.
+- Una actividad se puede eliminar cuando todas sus reservas están canceladas; se eliminan sus encuentros y reservas. Administración debe elegir individualmente si conserva o elimina cada pago vinculado. Los pagos conservados mantienen datos históricos de la actividad y de la reserva, incluidos correo y teléfono.
+- La migración `2026_12_22_020000_add_historial_eliminacion_to_pagos_independientes` se probó solo en SQLite temporal, no en la base local real ni en producción. También debe estar aplicada la migración previa de pagos individuales.
+- Prueba integrada en SQLite temporal: una reserva activa bloqueó la eliminación; con la reserva cancelada se eliminó la actividad y sus reservas, conservando un pago y eliminando otro según lo elegido. No se verificó la concurrencia real en MySQL.
 - Las reservas de todas las actividades se administran juntas. Una reserva pendiente de seña ocupa cupo sin vencimiento automático; administración confirma la seña manualmente o cancela la reserva para liberar el lugar. No hay pago online.
 - Los datos de contacto y el historial de reservas requieren acceso restringido a administración. El texto legal continúa en borrador y debe revisarse antes de publicar.
 - La migración `2026_12_18_010000_create_actividad_booking_tables` se aplicó correctamente en la base MySQL local el 2026-12-18 (lote 13); también se probó en SQLite temporal. No se verificó en producción. Respaldar la base de destino y aplicar las migraciones pendientes antes de habilitar la función.
 - En una prueba integrada con base temporal se creó una actividad con encuentro, se reservó como invitado y se confirmó y canceló la reserva desde administración; se comprobó que la cancelación libera el cupo. No se verificó la concurrencia contra MySQL.
+
+## Pagos individuales
+
+- En Pagos, administración puede registrar importes para una actividad o un concepto libre indicando el nombre de la persona, sin exigir cuenta. Puede vincular opcionalmente una reserva de la actividad. El pago y su anulación no confirman ni modifican la reserva; la seña se confirma manualmente.
+- Estos pagos se conservan separados de las cuentas corrientes de alumnos y se muestran por mes con su total vigente. La anulación conserva el historial y requiere motivo. Al eliminar una actividad, administración elige individualmente qué pagos conservar y cuáles eliminar definitivamente.
+- La migración `2026_12_22_010000_create_pagos_independientes_table` se probó solo en SQLite temporal; no se aplicó a la base local real ni se verificó en producción. Respaldar la base de destino y aplicar las migraciones pendientes antes de usar la función.
+- Se probó en navegador el registro de un pago libre y otro vinculado a una reserva, la anulación y el total; la reserva permaneció pendiente. El borrador legal requiere revisión antes de publicar.
 
 ## Entorno y configuración
 

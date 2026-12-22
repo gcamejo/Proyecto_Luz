@@ -32,3 +32,9 @@ export const actividadesDeReservas = reservas => {
 
 export const filtrarReservasPorActividad = (reservas, actividadId) =>
   actividadId === '' ? reservas : reservas.filter(reserva => String(reserva.encuentro?.actividad?.id) === actividadId)
+
+export const decisionesPagosEliminacion = (pagos, choices) => pagos.map(pago => {
+  const eliminar = choices[pago.id]
+  if (typeof eliminar !== 'boolean') throw new Error('Elegí qué hacer con cada pago antes de continuar.')
+  return { id: pago.id, eliminar }
+})

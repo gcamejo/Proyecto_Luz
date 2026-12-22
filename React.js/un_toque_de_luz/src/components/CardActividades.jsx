@@ -2,7 +2,9 @@ import React, { useState } from 'react'
 import { BsPencilSquare, BsTrash, BsWhatsapp } from 'react-icons/bs'
 import { Link } from 'react-router-dom'
 import { deleteActividad } from '../store/Slice/actividades/actividades'
-import { apiAssetUrl } from '../api/axios'
+import axios, { apiAssetUrl } from '../api/axios'
+import { formatMoney } from '../utils/money'
+import { decisionesPagosEliminacion } from '../api/actividadReservas'
 import WhatsAppLink from './WhatsAppLink'
 import ReservaActividad from './ReservaActividad'
 
@@ -12,23 +14,44 @@ import { useDispatch } from 'react-redux'
 
 
 
-const CardActividades = ({id, name, tit, des, hor, edit, encuentros = [], onReserved}) => {
+const CardActividades = ({id, name, tit, des, hor, edit, encuentros = [], onReserved, onDeleted}) => {
 
 const dispatch = useDispatch()
 const [confirmingDelete, setConfirmingDelete] = useState(false)
 const [deleting, setDeleting] = useState(false)
 const [deleteError, setDeleteError] = useState(null)
+const [deleteImpact, setDeleteImpact] = useState(null)
+const [paymentChoices, setPaymentChoices] = useState({})
+const [loadingImpact, setLoadingImpact] = useState(false)
 
 const urlImagen = apiAssetUrl(`storage/img/${encodeURIComponent(name)}`)
 const usesCycleBooking = /yoga/i.test(tit || '')
 
+const prepararEliminacion = async () => {
+  setDeleteError(null)
+  setDeleteImpact(null)
+  setPaymentChoices({})
+  setConfirmingDelete(true)
+  setLoadingImpact(true)
+  try {
+    const { data } = await axios.get(`api/admin/actividades/${id}/delete-impact`, { timeout: 10000 })
+    setDeleteImpact(data)
+  } catch (error) {
+    setDeleteError(error.response?.data?.message || error.message || 'No se pudo consultar la actividad.')
+  } finally {
+    setLoadingImpact(false)
+  }
+}
+
 const borrarActividad = async (e) =>{
   e.preventDefault()
-  if (deleting) return
+  if (deleting || !deleteImpact || deleteImpact.reservas_activas > 0) return
   setDeleting(true)
   setDeleteError(null)
   try {
-    await dispatch(deleteActividad(id))
+    const pagos = decisionesPagosEliminacion(deleteImpact.pagos, paymentChoices)
+    await dispatch(deleteActividad(id, pagos))
+    onDeleted?.()
   } catch (error) {
     setDeleteError(error.response?.data?.message || error.message || 'No se pudo eliminar la actividad.')
     setDeleting(false)
@@ -52,7 +75,7 @@ const borrarActividad = async (e) =>{
                 <BsPencilSquare aria-hidden='true' />
                 <span>Editar</span>
               </Link>
-              <button className='actividades-action actividades-action-delete' type='button' onClick={() => {setDeleteError(null); setConfirmingDelete(true)}} aria-label={`Eliminar actividad ${tit}`}>
+              <button className='actividades-action actividades-action-delete' type='button' onClick={prepararEliminacion} aria-label={`Eliminar actividad ${tit}`}>
                 <BsTrash aria-hidden='true' />
                 <span>Eliminar</span>
               </button>
@@ -79,11 +102,24 @@ const borrarActividad = async (e) =>{
               <p><strong>Horarios:</strong> {hor}</p>
             </div>
           </div>
+          <p className='actividad-delete-status'>Se eliminarán definitivamente la actividad, sus encuentros y sus reservas canceladas. Esta acción no se puede deshacer.</p>
+          {loadingImpact && <p className='actividad-delete-status' role='status'>Consultando reservas y pagos...</p>}
+          {deleteImpact?.reservas_activas > 0 && <p className='actividad-delete-error' role='alert'>Hay {deleteImpact.reservas_activas} reserva(s) activa(s). Cancelalas antes de eliminar la actividad.</p>}
+          {deleteImpact?.pagos?.length > 0 && <div className='actividad-delete-payments'>
+            <p>Elegí qué hacer con cada pago vinculado. Los pagos conservados mantendrán datos históricos de la actividad y la reserva, incluidos correo y teléfono.</p>
+            {deleteImpact.pagos.map(pago => <fieldset key={pago.id}>
+              <legend>Pago #{pago.id} · {pago.nombre} · {formatMoney(pago.monto)} · {pago.fecha_pago} · {pago.estado}</legend>
+              {pago.referencia && <span>Referencia: {pago.referencia}</span>}
+              {pago.reserva && <span>Reserva #{pago.reserva.id}: {pago.reserva.email}</span>}
+              <label><input type='radio' name={`pago-${id}-${pago.id}`} checked={paymentChoices[pago.id] === false} onChange={() => setPaymentChoices(current => ({ ...current, [pago.id]: false }))} /> Conservar pago</label>
+              <label><input type='radio' name={`pago-${id}-${pago.id}`} checked={paymentChoices[pago.id] === true} onChange={() => setPaymentChoices(current => ({ ...current, [pago.id]: true }))} /> Eliminar pago definitivamente</label>
+            </fieldset>)}
+          </div>}
           {deleteError && <p className='actividad-delete-error' role='alert'>{deleteError}</p>}
           {deleting && <p className='actividad-delete-status' role='status'>Eliminando actividad...</p>}
           <div className='actividad-delete-actions'>
-            <button type='button' className='actividad-form-cancel' onClick={() => setConfirmingDelete(false)} disabled={deleting} autoFocus>Cancelar</button>
-            <button type='button' className='actividad-delete-confirm' onClick={borrarActividad} disabled={deleting}>
+            <button type='button' className='actividad-form-cancel' onClick={() => setConfirmingDelete(false)} disabled={deleting || loadingImpact} autoFocus>Cancelar</button>
+            <button type='button' className='actividad-delete-confirm' onClick={borrarActividad} disabled={deleting || loadingImpact || !deleteImpact || deleteImpact.reservas_activas > 0}>
               {deleting ? 'Eliminando...' : 'Confirmar eliminación'}
             </button>
           </div>

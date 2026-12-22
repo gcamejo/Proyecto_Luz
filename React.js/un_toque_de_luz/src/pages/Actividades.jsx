@@ -7,6 +7,7 @@ import '../Styles/Actividades.css'
 import { useDispatch, useSelector } from 'react-redux'
 import { getActividades } from '../store/Slice/actividades/actividades'
 import { Link } from 'react-router-dom'
+import { useSWRConfig } from 'swr'
 import {  BsPlusCircleFill } from 'react-icons/bs'
 
 
@@ -14,8 +15,20 @@ import {  BsPlusCircleFill } from 'react-icons/bs'
 const Actividades = ({admin}) => {
   
   const dispatch = useDispatch()
+  const { mutate } = useSWRConfig()
   const [refreshError, setRefreshError] = useState('')
   const [reservationNotice, setReservationNotice] = useState('')
+  const refreshAfterDelete = async () => {
+    try {
+      await Promise.all([
+        mutate('api/admin/actividad-reservas'),
+        mutate(key => typeof key === 'string' && key.startsWith('api/payments/admin/standalone-payments?')),
+      ])
+      setRefreshError('')
+    } catch {
+      setRefreshError('La actividad se eliminó, pero no se pudieron actualizar las reservas o los pagos. Recargá la página.')
+    }
+  }
   const refreshAfterReservation = async titulo => {
     setReservationNotice(`Reserva para ${titulo} registrada, pendiente de seña. No se realizó ningún pago.`)
     try {
@@ -82,6 +95,7 @@ const Actividades = ({admin}) => {
               edit={admin}
               encuentros={actividad.encuentros || []}
               onReserved={refreshAfterReservation}
+              onDeleted={refreshAfterDelete}
             />
           ))}
         </div> : <p className='actividades-empty'>Próximamente vas a encontrar nuevas actividades.</p>}

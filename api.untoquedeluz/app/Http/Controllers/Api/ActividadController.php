@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Actividade;
 use App\Services\ActividadEncuentroValidation;
+use App\Services\ActividadDeletionService;
+use App\Http\Resources\Payments\PagoIndependienteResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -136,16 +138,26 @@ class ActividadController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function deleteImpact($actividad, ActividadDeletionService $service)
     {
-        $Actividad = DB::transaction(function () use ($id) {
-            $actividad = Actividade::whereKey($id)->lockForUpdate()->firstOrFail();
-            if ($actividad->encuentros()->exists()) {
-                abort(409, 'No se puede eliminar una actividad con encuentros.');
-            }
-            $actividad->delete();
-            return $actividad;
-        });
+        $impact = $service->impact($actividad);
+        $impact['pagos'] = PagoIndependienteResource::collection($impact['pagos'])->resolve();
+        return response()->json($impact);
+    }
+
+    public function destroy(Request $request, $id, ActividadDeletionService $service)
+    {
+        $data = $request->validate([
+            'pagos' => 'sometimes|array',
+            'pagos.*' => 'required|array',
+            'pagos.*.id' => 'required|integer|min:1|distinct',
+            'pagos.*.eliminar' => ['required', function ($attribute, $value, $fail) {
+                if (!is_bool($value)) {
+                    $fail('La decisión debe ser un booleano.');
+                }
+            }],
+        ]);
+        $Actividad = $service->delete($id, $data['pagos'] ?? []);
 
         $nombreImagen = $Actividad->urlImagen;
         $path = 'img/'.$nombreImagen;

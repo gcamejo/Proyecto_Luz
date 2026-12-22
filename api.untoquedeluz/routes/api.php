@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\LegalConsentController;
 use App\Http\Controllers\Api\PaymentAdminController;
 use App\Http\Controllers\Api\PaymentStudentController;
+use App\Http\Controllers\Api\StandalonePaymentController;
 use App\Http\Controllers\Api\PublicYogaCyclesController;
 use App\Http\Controllers\Api\PublicContactController;
 use App\Http\Controllers\Api\YoguiniController;
@@ -47,6 +48,7 @@ Route::get('/actividades', [ActividadController::class, 'index'])->middleware('t
 Route::post('/actividad-encuentros/{encuentro}/reservas', [ActividadEncuentroController::class, 'reservar'])->middleware('throttle:actividad-reservas');
 
 Route::middleware(['auth:sanctum', 'legal-consent', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/actividades/{actividad}/delete-impact', [ActividadController::class, 'deleteImpact']);
     Route::get('/actividades/{actividad}/encuentros', [ActividadEncuentroController::class, 'index']);
     Route::post('/actividades/{actividad}/encuentros', [ActividadEncuentroController::class, 'store']);
     Route::patch('/actividad-encuentros/{encuentro}', [ActividadEncuentroController::class, 'update']);
@@ -100,6 +102,9 @@ Route::middleware(['auth:sanctum', 'legal-consent'])->prefix('payments')->group(
     Route::get('/me', [PaymentStudentController::class, 'show']);
 
     Route::prefix('admin')->middleware('can:manage,App\\Models\\Cargo')->group(function () {
+        Route::get('/standalone-payments', [StandalonePaymentController::class, 'index']);
+        Route::post('/standalone-payments', [StandalonePaymentController::class, 'store']);
+        Route::patch('/standalone-payments/{standalonePayment}/void', [StandalonePaymentController::class, 'void'])->whereNumber('standalonePayment');
         Route::get('/charges', [PaymentAdminController::class, 'charges']);
         Route::post('/charges', [PaymentAdminController::class, 'storeCharge']);
         Route::patch('/charges/{cargo}/discount', [PaymentAdminController::class, 'discount']);

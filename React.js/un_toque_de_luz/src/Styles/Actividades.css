@@ -313,6 +313,20 @@
     color: #58635c;
 }
 
+.actividad-delete-payments {
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 14px;
+}
+.actividad-delete-payments fieldset {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0;
+    padding: 10px;
+    border: 1px solid #e1e3d9;
+}
+.actividad-delete-payments legend { font-size: 14px; }
+.actividad-delete-payments label { display: flex; align-items: center; gap: 8px; }
+
 .actividad-delete-actions {
     display: flex;
     justify-content: flex-end;

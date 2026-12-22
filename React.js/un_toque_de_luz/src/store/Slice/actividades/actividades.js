@@ -87,8 +87,8 @@ export const createActividad = (values)  => {
        
 }
 
-export const deleteActividad = (id) => (dispatch) => {
-    return axios.delete(apiEndPoint + id)
+export const deleteActividad = (id, pagos) => (dispatch) => {
+    return axios.delete(apiEndPoint + id, { data: { pagos } })
         .then(res => {
             dispatch(removeActividad(id))
             return res

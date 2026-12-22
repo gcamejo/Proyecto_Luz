@@ -1,9 +1,19 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { actividadesDeReservas, crearReserva, datosEncuentro, descripcionEncuentro, encuentroVacio, errorSolicitud, filtrarReservasPorActividad } from '../src/api/actividadReservas.js'
+import { actividadesDeReservas, crearReserva, datosEncuentro, decisionesPagosEliminacion, descripcionEncuentro, encuentroVacio, errorSolicitud, filtrarReservasPorActividad } from '../src/api/actividadReservas.js'
 
 const source = path => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
+
+test('eliminar actividad exige una decisión explícita para cada pago', () => {
+  const pagos = [{ id: 1 }, { id: 2 }]
+  assert.throws(() => decisionesPagosEliminacion(pagos, { 1: false }), /cada pago/)
+  assert.throws(() => decisionesPagosEliminacion(pagos, { 1: false, 2: 'false' }), /cada pago/)
+  assert.deepEqual(decisionesPagosEliminacion(pagos, { 1: false, 2: true }), [
+    { id: 1, eliminar: false }, { id: 2, eliminar: true },
+  ])
+  assert.deepEqual(decisionesPagosEliminacion([], {}), [])
+})
 
 test('encuentro opcional se envía con los campos y tipos del contrato', () => {
   assert.deepEqual(datosEncuentro({ ...encuentroVacio, fecha: '2027-01-21', hora_inicio: '18:30', cupo: '12', precio: '5000.50', sena: '1000' }), {

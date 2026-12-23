@@ -134,13 +134,13 @@ export const legalContent = {
   },
   terminos: {
     title: 'Términos y Condiciones',
-    introduction: 'Este es un borrador para revisión legal. Resume lo que permite actualmente la aplicación y no reemplaza la definición comercial ni el asesoramiento profesional.',
+    introduction: 'Estos Términos y Condiciones regulan el acceso y uso del sitio web Un Toque de Luz, así como la contratación de productos, contenidos, cursos, programas y servicios ofrecidos a través de la plataforma. Al acceder o usar el servicio, aceptás estas condiciones de manera plena y sin reservas.',
     sections: [
       {
         title: 'Ciclos, horarios e inscripción',
         paragraphs: [
           'Las clases se organizan en ciclos con fechas, horarios semanales, cupos y precio publicados. Para inscribirse al ciclo, la persona crea una cuenta, elige la cantidad de horarios indicada y confirma la inscripción. También puede reservar clases individuales de los ciclos disponibles al precio individual publicado. Las reservas se generan para cada clase futura disponible.',
-          'El ciclo puede pausarse o archivarse por administración. El sistema conserva el historial de clases, reservas e inscripciones.',
+          'El ciclo puede pausarse, eliminarse o archivarse por administración. El sistema conserva el historial de clases, reservas e inscripciones.',
           'Los encuentros de actividades pueden reservarse con o sin cuenta, sujeto a cupo. La reserva queda pendiente de seña y ocupa un lugar hasta que administración la confirme o la dé de baja.',
         ],
       },
@@ -153,9 +153,11 @@ export const legalContent = {
       {
         title: 'Cancelaciones por parte del alumno',
         paragraphs: [
-          'La cancelación de una reserva genera un crédito de recuperación cuando se realiza con al menos {{horas_aviso_minimas}} horas de anticipación al inicio de la clase. El valor se obtiene de la configuración vigente del sistema.',
-          'El crédito vence el último día del mes en que se dictaba la clase cancelada. Puede usarse en una clase futura del mismo mes, sujeto a cupo, y queda asociado a la cuenta que lo generó. La aplicación no permite transferirlo a otra cuenta ni canjearlo por dinero.',
+          'La cancelación de una reserva genera un crédito de recuperación cuando se realiza con al menos 24 horas de anticipación al inicio de la clase. El valor se obtiene de la configuración vigente del sistema.',
+          'El crédito vence el último día del mes en que se dictaba la clase cancelada. Puede usarse en una clase futura del mismo mes, sujeto a cupo y disponibilidad, y queda asociado a la cuenta que lo generó. La aplicación no permite transferirlo a otra cuenta ni canjearlo por dinero.',
           'Con menos del aviso mínimo no se genera crédito. Si se cancela una reserva de recuperación con aviso, el crédito original puede volver a quedar disponible sin crear una cadena de créditos.',
+          'Si no se cumple con el aviso mínimo, no se genera crédito y la reserva queda como cancelada sin recuperación.',
+          'Un toque de Luz se reserva el derecho de modificar o decidir unilateralmente estas políticas de cancelación en cualquier momento ante cualquier circunstancia de conflicto, notificando a los usuarios según corresponda.',
         ],
       },
       {
@@ -169,19 +171,35 @@ export const legalContent = {
         paragraphs: [
           'La aplicación registra pagos manualmente desde administración; no integra una pasarela de pago ni cobra automáticamente. Los pagos pueden aplicarse a cargos, registrar pagos parciales o generar saldo a favor, que se calcula como dinero recibido menos aplicaciones vigentes. Administración puede aplicar ese saldo a cargos pendientes.',
           'Para los encuentros de actividades se informa el precio total y la seña; administración verifica la seña y confirma la reserva manualmente.',
+          'Las señas de los encuentros son compromiso de asistencia y no son reembolsables.',
           'Los cargos mantienen estados pendiente, parcial, pagado o anulado. El sistema registra vencimientos cuando se informan, pero no calcula intereses, recargos automáticos ni acciones de cobranza por mora.',
         ],
       },
       {
         title: 'Aptitud para la práctica y responsabilidad',
         paragraphs: [
-          'El sistema no solicita ni registra una declaración de aptitud física, lesiones o antecedentes de salud. La declaración y sus efectos jurídicos requieren definición y revisión: [COMPLETAR / REVISAR LEGALMENTE LIMITACIÓN DE RESPONSABILIDAD].',
+          'El sistema no solicita ni registra una declaración de aptitud física, lesiones o antecedentes de salud. Los usuarios son responsables de su propia aptitud para participar en las actividades ofrecidas.',
+          'Los usuarios deberán presentar un certificado de aptitud física firmado por un profesional competente cuando sea requerido por la administración.',
+          'La responsabilidad por cualquier lesión o daño durante la participación en las actividades recae exclusivamente en el usuario.',
+          'Ante una lesión, condición médica, rehabilitación, embarazo u otra situación particular, corresponde consultar al profesional adecuado antes de iniciar o modificar una práctica de actividad física.',
+          'Los usuarios deberán informar cualquier condición médica, lesión, operación o limitación física que pueda afectar su participación en las actividades.',
+          'La administración se reserva el derecho de solicitar documentación adicional o restringir la participación en actividades según corresponda para garantizar la seguridad de los usuarios.',
         ],
       },
       {
-        title: 'Ley aplicable y jurisdicción',
+        title: 'Funcionamiento y responsabilidad',
         paragraphs: [
-          'La ley aplicable y jurisdicción deben completarse antes de aceptar estos términos: Tribunales Ordinarios en lo Comercial de [COMPLETAR JURISDICCIÓN / CIUDAD].',
+          'Un Toque de Luz procura mantener el sitio, sus contenidos y la información comercial disponibles y actualizados.',
+          'No obstante, no se garantiza la disponibilidad continua ni la exactitud de la información, y los usuarios participan bajo su propio riesgo.',
+          'Sin perjuicio de los derechos que correspondan legalmente, el funcionamiento del sitio puede verse temporalmente afectado por tareas de mantenimiento, actualizaciones, problemas tecnológicos, servicios de terceros o circunstancias externas al control razonable de Un Toque de Luz.',
+          'La administración no se hace responsable por daños, pérdidas o perjuicios derivados del uso del sitio o de la información proporcionada.',
+        ],
+      },
+      {
+        title: 'Legislación aplicable',
+        paragraphs: [
+          'Estos Términos y Condiciones se interpretarán conforme a la legislación aplicable en la República Argentina.',
+          'Esta disposición se entiende sin perjuicio de las normas imperativas y derechos que puedan corresponder a consumidores y usuarios.',
         ],
       },
     ],

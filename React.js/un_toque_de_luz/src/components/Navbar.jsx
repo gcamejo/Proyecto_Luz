@@ -72,10 +72,10 @@ return (
                   <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/">Inicio</NavLink>
                 </li>
                 <li className="nav-item">
-                  <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/inicio-yoga">Yoga y bienestar</NavLink>
-                </li>
-                <li className="nav-item">
-                  <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/actividades">Actividades</NavLink>
+                  <NavLink className={({isActive}) => `nav-link site-nav-yoga${isActive ? ' active' : ''}`} to="/inicio-yoga">
+                    <img src="/imagenes-sitio/yoga/logo_yoga.png" alt="" />
+                    Yoga y bienestar
+                  </NavLink>
                 </li>
                 <li className="nav-item">
                   <NavLink className={({isActive}) => `nav-link site-nav-balance${isActive ? ' active' : ''}`} to="/balance-fitboard" aria-label="Balance Fitboard">
@@ -89,6 +89,9 @@ return (
                     </span>
                     Muebles LED
                   </NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/actividades">Actividades</NavLink>
                 </li>
                 {user ? <NavbarUser/> : <li></li>}
                 {admin ? <NavbarAdmin/> : <li></li>}

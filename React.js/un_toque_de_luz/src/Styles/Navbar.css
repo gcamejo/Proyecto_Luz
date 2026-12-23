@@ -69,6 +69,26 @@
     background: #e7ede3;
 }
 
+.site-navbar .nav-link.site-nav-yoga {
+    gap: 8px;
+    color: #294b37;
+    background: #d3e2d0;
+}
+
+.site-navbar .nav-link.site-nav-yoga:hover,
+.site-navbar .nav-link.site-nav-yoga:focus-visible,
+.site-navbar .nav-link.site-nav-yoga.active {
+    color: #263d30;
+    background: #bfd4bd;
+}
+
+.site-nav-yoga img {
+    display: block;
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
 .site-navbar .nav-link.site-nav-balance { display: flex; background: #e2dacf; }
 .site-navbar .nav-link.site-nav-balance:hover,
 .site-navbar .nav-link.site-nav-balance:focus-visible,

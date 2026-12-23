@@ -15,7 +15,7 @@ const Inicio = () => {
           <Link className="inicio-propuesta inicio-propuesta-bienestar" to="/inicio-yoga" aria-labelledby="inicio-yoga">
             <img className="inicio-propuesta-logo" src="/imagenes-sitio/yoga/logo_yoga.png" alt="" />
             <p className="inicio-propuesta-number">01 / Bienestar</p>
-            <h2 id="inicio-yoga">Yoga</h2>
+            <h2 id="inicio-yoga">Yoga & Espacio Holistico</h2>
             <p>Un espacio para respirar, moverte y hacer una pausa.</p>
             <span className="inicio-propuesta-link">Explorar yoga y bienestar <span aria-hidden="true">→</span></span>
           </Link>

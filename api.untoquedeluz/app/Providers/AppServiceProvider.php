@@ -44,6 +44,21 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by('registration|'.$request->ip());
         });
 
+        foreach (['password-forgot', 'password-reset'] as $name) {
+            RateLimiter::for($name, function (Request $request) use ($name) {
+                $email = $request->input('email');
+                $emailKey = hash('sha256', is_string($email) ? mb_strtolower(trim($email)) : '');
+                $response = fn (Request $request, array $headers) => response()->json(
+                    ['message' => 'Too Many Attempts.'], 429, $headers
+                );
+
+                return [
+                    Limit::perMinute(10)->by($name.'-ip:'.$request->ip())->response($response),
+                    Limit::perMinute(3)->by($name.'-email:'.$emailKey.'|'.$request->ip())->response($response),
+                ];
+            });
+        }
+
         RateLimiter::for('password-change', function (Request $request) {
             if ($request->filled('password')) {
                 return Limit::perMinute(3)->by('password-change-user:'.$request->user()->getAuthIdentifier());

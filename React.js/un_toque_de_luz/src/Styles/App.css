@@ -243,6 +243,26 @@ padding: 10px;
   font-size: 14px;
 }
 
+.login-message-success {
+  color: #315344;
+}
+
+.login-forgot {
+  margin: -4px 0 18px;
+  text-align: right;
+  font: 14px 'Trebuchet MS', sans-serif;
+}
+
+.login-forgot a {
+  color: #315344;
+  font-weight: 700;
+}
+
+.login-recovery-intro {
+  color: #59635c;
+  font: 14px/1.5 'Trebuchet MS', sans-serif;
+}
+
 .login-submit {
   display: flex;
   min-height: 48px;

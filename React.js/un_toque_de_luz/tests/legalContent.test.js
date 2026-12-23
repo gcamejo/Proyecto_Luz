@@ -61,6 +61,13 @@ test('legal content keeps one versioned source and is explicitly marked as draft
   assert.ok(legalContent.terminos.sections.length > 0)
 })
 
+test('privacy policy states the minimum age without claiming automatic verification', () => {
+  const agePolicy = legalContent.privacidad.sections.find((section) => section.title === 'Personas menores de edad')
+  assert.ok(agePolicy)
+  assert.match(agePolicy.paragraphs.join(' '), /18 años o más/)
+  assert.match(agePolicy.paragraphs.join(' '), /no verifica la edad automáticamente/)
+})
+
 test('yoga practices retain photos and footer contact details are environment-configurable', () => {
   const frontendRoot = new URL('../src/', import.meta.url)
   const yoga = readFileSync(new URL('pages/YogaProgram.jsx', frontendRoot), 'utf8')

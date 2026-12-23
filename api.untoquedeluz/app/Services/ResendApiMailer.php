@@ -50,16 +50,19 @@ class ResendApiMailer
                 return true;
             }
 
-            $errorType = $response->json('name');
-            if (!is_string($errorType) || !preg_match('/^[A-Za-z0-9_.-]{1,64}$/', $errorType)) {
-                $errorType = 'http_error';
-            }
-
-            Log::warning('Resend HTTP email request failed.', [
+            $context = [
                 'purpose' => $purpose,
                 'status' => $response->status(),
-                'error_type' => $errorType,
-            ]);
+            ];
+            // A provider response could echo the recovery token in its error fields.
+            if ($purpose !== 'password_reset') {
+                $errorType = $response->json('name');
+                if (!is_string($errorType) || !preg_match('/^[A-Za-z0-9_.-]{1,64}$/', $errorType)) {
+                    $errorType = 'http_error';
+                }
+                $context['error_type'] = $errorType;
+            }
+            Log::warning('Resend HTTP email request failed.', $context);
 
             return false;
         } catch (Throwable $exception) {

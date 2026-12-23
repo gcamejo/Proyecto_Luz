@@ -1,6 +1,12 @@
 # Guía vigente de producción — Un Toque de Luz
 
-Actualizada: 2026-12-22. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Los resultados históricos se identifican por fecha y no sustituyen las verificaciones de un nuevo despliegue.
+Actualizada: 2026-12-23. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Los resultados históricos se identifican por fecha y no sustituyen las verificaciones de un nuevo despliegue.
+
+## Recuperación de contraseña
+
+- Desde el inicio de sesión se puede solicitar un enlace al correo de la cuenta y elegir una contraseña nueva. El mensaje es el mismo exista o no la cuenta; no garantiza que el correo haya sido entregado. Los errores de entrega quedan registrados sin el enlace ni el destinatario.
+- El enlace vence a los 60 minutos y se puede usar una sola vez. La base guarda solo el hash del token y su fecha; al cambiar la contraseña se revocan los tokens Sanctum de esa cuenta. La API limita las solicitudes por IP y correo. El envío usa Resend y requiere `RESEND_API_KEY`, `RESEND_FROM_EMAIL` y `FRONTEND_URL` configurados; en producción este último debe usar HTTPS.
+- La migración `2026_12_23_000000_create_password_reset_tokens_table` fue probada en SQLite temporal, pero no se aplicó a la base local real ni se verificó en producción. Respaldar la base y aplicar las migraciones pendientes antes de habilitar la función. La entrega real de correos y la concurrencia en MySQL requieren verificación en el entorno de destino.
 
 ## Balance Fitboard y categorías de ciclos
 
@@ -96,22 +102,24 @@ La fuente única del borrador está en `React.js/un_toque_de_luz/src/content/leg
 | Inscripciones, horarios, reservas, asistencia/falta, cancelaciones y créditos | Historial operativo; vencimientos y cancelaciones se conservan. |
 | Cargos, descuentos, pagos y aplicaciones | `nota`, referencias y motivos de descuento/anulación son texto libre y podrían contener datos personales o de salud escritos accidentalmente. |
 | Notificaciones y tokens Sanctum | Notificaciones de registro incluyen nombre/email/fecha; tokens se guardan como hash. Resend envía avisos transaccionales configurados. |
-| Consentimiento y residuos legacy | `consentimientos` registra usuario, tipo, versión y fecha/hora, sin IP. `password_resets` y `failed_jobs` legacy contienen email/token y payload/excepción, respectivamente. |
+| Consentimiento y recuperación | `consentimientos` registra usuario, tipo, versión y fecha/hora, sin IP. `password_reset_tokens` almacena email, hash del token y fecha; `password_resets` y `failed_jobs` legacy contienen email/token y payload/excepción, respectivamente. |
 | Navegador e integraciones | Bearer token y datos de interfaz en `sessionStorage`; puede emitirse `XSRF-TOKEN` técnico. WhatsApp se abre por enlace. No se detectó analítica ni contenido remoto embebido. |
 
-No hay campos estructurados para salud, lesiones o aptitud física, pero el texto libre puede recibirlos. No hay flujo de recuperación de contraseña implementado en la API actual. La conservación no tiene purga automática general; los plazos legales y logs del hosting requieren confirmar con asesoría/proveedor. El borrado físico de una cuenta se rechaza cuando conserva reservas, inscripciones o consentimientos. Pagos/cargos se anulan y conservan; no se borran como historial.
+No hay campos estructurados para salud, lesiones o aptitud física, pero el texto libre puede recibirlos. La conservación no tiene purga automática general; los plazos legales y logs del hosting requieren confirmar con asesoría/proveedor. El borrado físico de una cuenta se rechaza cuando conserva reservas, inscripciones o consentimientos. Pagos/cargos se anulan y conservan; no se borran como historial.
 
 El registro requiere aceptar ambos documentos. Una versión nueva vuelve a bloquear las funciones autenticadas hasta aceptar los documentos pendientes; aceptación y timestamp quedan asociados por tipo y versión. Perfil ofrece exportación JSON de los datos de esa cuenta (perfil, inscripciones, reservas, créditos, consentimientos, cargos, pagos y aplicaciones), sin contraseña ni token. La solicitud de supresión crea una notificación interna para administración y **no borra datos automáticamente**. Administración también puede consultar el historial de consentimiento y recibir esa solicitud.
 
 Decisiones que bloquean la publicación definitiva y el release:
 
 - Identidad legal, CUIT/DNI, domicilio y email de privacidad.
-- Si se admiten menores y si se recolecta información de salud en campos libres.
+- La política indica que no se admiten menores de 18 años, pero el sistema aún no valida la edad. Definir su implementación y si se recolecta información de salud en campos libres.
 - Plazo legal de conservación, jurisdicción y revisión de la limitación de responsabilidad/aptitud.
 - Política de cancelación del estudio: el comportamiento actual expira créditos al final del mes; no reprograma automáticamente ni mantiene crédito sin vencimiento. Definir la política antes de afirmar otra cosa.
 - Confirmar contrato, subprocesadores y región vigente de Resend/WhatsApp y los plazos de respuesta legal con asesoría.
 
-`npm run check:legal` actualmente falla solo por diez marcadores deliberados; no es un fallo técnico ni se deben reemplazar por datos inventados. El release debe permanecer bloqueado hasta completar la revisión.
+El borrador de privacidad fue simplificado sin cambiar la versión compartida. Antes de publicar una versión revisada, actualizar la versión y fecha de forma coordinada en frontend y backend para que las aceptaciones reflejen el texto vigente.
+
+`npm run check:legal` bloquea el release mientras existan marcadores deliberados o el contenido siga en borrador; no se deben reemplazar por datos inventados. El release debe permanecer bloqueado hasta completar la revisión.
 
 El build del API se hace con `composer install --no-dev --optimize-autoloader`; el `composer.json` fija `config.platform.php=8.3`. En este hosting no usar `config:cache` ni `route:cache`: no hay consola para regenerarlas al cambiar el `.env`, y una cache vieja puede retener configuración anterior. La aplicación funciona con la carga normal de configuración.
 

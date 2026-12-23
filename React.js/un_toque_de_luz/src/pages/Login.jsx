@@ -19,6 +19,9 @@ const Login = () => {
   const registrationPath = registrationRedirect === '/'
     ? '/cargarFicha'
     : `/cargarFicha?redirect=${encodeURIComponent(registrationRedirect)}`
+  const recoveryPath = registrationRedirect === '/'
+    ? '/olvide-contrasena'
+    : `/olvide-contrasena?redirect=${encodeURIComponent(registrationRedirect)}`
 
   useEffect(() => {
     if (!cargando) return
@@ -84,6 +87,8 @@ const Login = () => {
             required
             disabled={cargando}
           />
+
+          <p className="login-forgot"><Link to={recoveryPath}>¿Olvidaste tu contraseña?</Link></p>
 
           {mensaje && <p className="login-message" role="alert">{mensaje}</p>}
 

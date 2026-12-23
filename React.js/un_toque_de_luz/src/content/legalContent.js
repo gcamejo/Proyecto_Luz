@@ -5,7 +5,7 @@ export const POLICY_DRAFT = true
 export const legalContent = {
   privacidad: {
     title: 'Política de Privacidad',
-    introduction: 'Este es un borrador para revisión legal. Describe el funcionamiento observado del sistema; completá los datos marcados antes de publicarlo como versión definitiva.',
+    introduction: 'Este borrador explica cómo Un Toque de Luz trata los datos personales de quienes utilizan el sitio y sus servicios. Debe completarse y revisarse legalmente antes de su publicación definitiva.',
     sections: [
       {
         title: 'Responsable',
@@ -17,58 +17,97 @@ export const legalContent = {
         ],
       },
       {
-        title: 'Datos que trata el sistema',
+        title: 'Alcance de esta Política',
         paragraphs: [
-          'Para crear una cuenta se solicitan nombre, apellido, domicilio, número, teléfono, fecha de nacimiento, email y contraseña. La contraseña se almacena como hash y no se devuelve en las respuestas normales de la API.',
-          'El formulario público `/contacto` recibe nombre, correo electrónico, rubro seleccionado (Yoga o Muebles LED) y mensaje. Esos datos se utilizan para responder la consulta y no se guardan en una tabla propia por la implementación actual.',
-          'Para limitar abuso, el servicio público usa transitoriamente la dirección IP como clave de límite (hasta 5 solicitudes por minuto por IP).',
-          'Para gestionar clases se asocian a la cuenta las inscripciones, horarios elegidos, reservas, asistencia/falta, cancelaciones y créditos de recuperación con su fecha de vencimiento.',
-          'Para reservar encuentros de actividades, con o sin cuenta, se solicitan correo electrónico y teléfono. Se conservan el encuentro, el estado de la reserva, el precio y la seña publicados, junto con la fecha y versión de aceptación de esta política.',
-          'Para administrar cargos y pagos se registran períodos, importes, descuentos, estado, medio de pago, referencia, quién registró la operación y, cuando corresponde, notas y motivos de anulación. Esos campos de texto libre podrían recibir información personal o sensible si alguien la escribe allí.',
-          'Administración también puede registrar pagos individuales sin cuenta, indicando el nombre de la persona y un concepto o actividad, con una reserva vinculada opcionalmente. Esos pagos se conservan por separado de las cuentas de alumnos.',
-          'También se guardan notificaciones de registro con nombre, email y fecha; los tokens de acceso se guardan como hash junto con su titular, permisos y fechas de uso/vencimiento. La tabla legacy `users` contiene además campos de autenticación de dos factores; la API actual autentica con `yoguinis`.',
-          'El sistema registra cada aceptación de Privacidad y Términos con la cuenta, el tipo de documento, su versión y la fecha/hora. No guarda la dirección IP en ese registro.',
-          'La base legacy conserva `password_resets` (email, token y fecha) y `failed_jobs` (payload/excepción de un trabajo fallido); la API actual no tiene un flujo de restablecimiento de contraseña implementado y usa cola síncrona para los nuevos procesos.',
-          'No hay campos estructurados para salud, lesiones ni antecedentes médicos. Los campos libres `nota`, `motivo_descuento`, `motivo_anulacion` y el contenido de notificaciones podrían incluir accidentalmente observaciones de salud: [DEFINIR SI SE RECOLECTAN OBSERVACIONES DE SALUD].',
+          'Esta Política se aplica a los datos personales tratados por Un Toque de Luz a través del sitio web, formularios, cuentas de usuario, procesos de compra, comunicaciones, cursos, programas y demás servicios relacionados.',
+          'Cuando un servicio específico requiera condiciones adicionales de privacidad, dichas condiciones podrán informarse de manera complementaria.',
         ],
       },
       {
-        title: 'Finalidades',
+        title: 'Qué datos personales podemos recopilar',
         paragraphs: [
-          'Los datos se usan para crear y administrar cuentas, mostrar actividades, organizar ciclos y horarios, gestionar inscripciones, reservas, asistencia y créditos, registrar cargos/pagos manuales y enviar avisos de alta o cambio de contraseña.',
-          'Los datos del formulario público se usan exclusivamente para remitir la consulta al destinatario administrativo configurado y posibilitar su respuesta.',
-          'El acceso administrativo permite consultar datos de alumnos y gestionar clases y pagos según los permisos del sistema.',
+          'Los datos tratados dependerán de la forma en que cada persona interactúe con Un Toque de Luz.',
+          'Podemos recopilar, entre otros:',
+          '* Nombre y apellido.',
+          '* Correo electrónico.',
+          '* Número de teléfono.',
+          '* Documento o información identificatoria cuando resulte necesaria.',
+          '* CUIT o información fiscal cuando corresponda.',
+          '* Domicilio de facturación.',
+          '* Domicilio de entrega.',
+          '* Ciudad, provincia y país.',
+          '* Información relacionada con compras y pedidos.',
+          '* Información necesaria para gestionar una cuenta de usuario.',
+          '* Información enviada mediante formularios de contacto.',
+          '* Información relacionada con cursos, programas o contenidos utilizados.',
+          '* Comunicaciones mantenidas con Un Toque de Luz.',
+          '* Dirección IP.',
+          '* Tipo de navegador y dispositivo.',
+          '* Información técnica relacionada con la navegación por el sitio.',
+          '* Identificadores asociados a cookies u otras tecnologías similares.',
+        ],
+      },
+      {
+        title: 'Datos sensibles',
+        paragraphs: [
+          'Un Toque de Luz no solicita datos sensibles como regla general mediante sus formularios de contacto o procesos comerciales ordinarios.',
+          'Recomendamos no enviar voluntariamente información médica, diagnósticos, antecedentes clínicos u otros datos sensibles a través de formularios generales o correos electrónicos salvo que resulte estrictamente necesario para una finalidad previamente informada.',
+          'Las consultas relacionadas con condiciones de salud deben ser evaluadas por los profesionales correspondientes y no sustituyen una consulta médica o profesional.',
+        ],
+      },
+      {
+        title: 'Cómo obtenemos los datos',
+        paragraphs: [
+          'Podemos obtener información directamente de la persona cuando:',
+          '* Completa un formulario.',
+          '* Se comunica por correo electrónico.',
+          '* Crea una cuenta.',
+          '* Realiza una Reserva.',
+          '* Solicita información.',
+          '* Accede a un curso o programa.',
+          '* Se registra como alumno.',
+          '* Se comunica con nuestro equipo.',
+          'También pueden generarse automáticamente determinados datos técnicos cuando una persona navega por el sitio.',
+        ],
+      },
+      {
+        title: 'Para qué utilizamos los datos',
+        paragraphs: [
+          'Utilizamos los datos para responder consultas, administrar cuentas, organizar clases y actividades, gestionar reservas y pagos, enviar comunicaciones relacionadas con los servicios y proteger el sitio.',
+          'También podemos tratarlos para cumplir obligaciones legales y atender solicitudes o reclamos.',
+          'Proteger la seguridad del sitio y sus usuarios.',
+          'Analizar y mejorar el funcionamiento del sitio.',
+          'Comprender de manera agregada cómo se utilizan nuestros contenidos.',
+          'Enviar comunicaciones relacionadas con los servicios contratados.',
+          'Enviar otras comunicaciones cuando exista una base válida para hacerlo.',
         ],
       },
       {
         title: 'Proveedores y enlaces externos',
         paragraphs: [
-          'Resend recibe los emails transaccionales configurados: al registrar una cuenta, el mensaje al administrador puede incluir nombre, email y fecha; al cambiar contraseña, el aviso al correo anterior incluye nombre y fecha, nunca la contraseña. El DPA público de Resend informa que sus operaciones primarias de procesamiento tienen lugar en Estados Unidos; verificá contrato, cuenta y subprocesadores vigentes antes de publicar.',
-          'Las consultas de `/contacto` se envían mediante el mismo cliente HTTP de Resend. El destinatario se configura con `ADMIN_NOTIFICATION_EMAIL`; el servicio requiere además `RESEND_API_KEY` y `RESEND_FROM_EMAIL`. Si falta o falla la configuración, la API devuelve un error de servicio y no anuncia un envío exitoso.',
-          'El sitio puede abrir enlaces `wa.me` al hacer clic en WhatsApp. El enlace incluye el número de destino y el texto de consulta; la persona continúa en WhatsApp y decide si envía el mensaje. El código no permite determinar el país/región en que WhatsApp/Meta procesa esa conversación.',
-          'No se encontraron mapas, videos, redes sociales embebidas, fuentes remotas ni servicios de analítica cargados por el frontend. Los paquetes de frontend se descargan durante el build, no desde el navegador del alumno.',
+          'Podemos recurrir a proveedores de alojamiento, correo electrónico y otros servicios tecnológicos para operar el sitio. Estos proveedores acceden a los datos que necesitan para prestar sus servicios y pueden procesarlos fuera de Argentina, de acuerdo con la normativa aplicable.',
+          'El sitio puede contener enlaces a servicios externos, como WhatsApp, que tienen sus propias políticas de privacidad.',
         ],
       },
       {
         title: 'Almacenamiento en el navegador',
         paragraphs: [
-          'Para mantener la sesión durante la pestaña actual, React guarda en `sessionStorage` la clave `un-toque-de-luz.auth-session`, con el token Bearer de Sanctum y los datos de usuario necesarios para la interfaz. No guarda la contraseña. La clave se borra al cerrar sesión o si el contenido no es válido; `sessionStorage` se limita a la sesión/pestaña del navegador.',
-          'La autorización de la API se realiza con el token Bearer guardado en `sessionStorage`, no mediante una cookie de sesión. El login actual no requiere la cookie CSRF de Sanctum. El comportamiento del navegador/proveedor debe verificarse al desplegar en subdominios HTTPS.',
+          'El sitio utiliza el almacenamiento del navegador para mantener la sesión mientras usás la pestaña. La información de sesión se elimina al cerrar sesión.',
         ],
       },
       {
-        title: 'Conservación y eliminación',
+        title: 'Conservación y seguridad',
         paragraphs: [
-          'Las cuentas con inscripciones, reservas o registros de consentimiento legal no pueden borrarse físicamente desde administración; el sistema rechaza la operación y conserva el historial. Los cargos, pagos de alumnos y aplicaciones se anulan/cambian de estado en vez de borrarse físicamente. Las clases se archivan con borrado lógico y los créditos vencidos pasan a estado “vencida”, sin eliminar su fila.',
-          'Administración puede eliminar una actividad si todas sus reservas están canceladas; también se eliminan sus encuentros y reservas canceladas. Para cada pago individual vinculado, administración elige conservarlo o eliminarlo definitivamente. Un pago conservado mantiene datos históricos de la actividad y de su reserva, incluidos correo y teléfono. Al eliminar una actividad permitida también se borra su imagen subida correspondiente; reemplazar una imagen no elimina automáticamente la anterior.',
-          'Las notificaciones pueden borrarse manualmente después de leídas. No hay una purga automática de tokens vencidos, notificaciones, pagos o historial contable implementada por la aplicación.',
-          'El plazo de conservación legal debe completarse con asesoramiento: [COMPLETAR PLAZO EN AÑOS, EJ: 10 AÑOS]. La configuración de producción de logs diarios prevé 7 días; la retención de logs de acceso del hosting depende del proveedor y no se verificó desde este proyecto.',
+          'Los datos se conservan durante el tiempo necesario para las finalidades informadas y para cumplir obligaciones legales o atender eventuales reclamos.',
+          'Se adoptan medidas destinadas a proteger los datos personales frente a accesos o usos no autorizados.',
+          'Sin embargo, ningún sistema informático, servicio de Internet o mecanismo de almacenamiento puede garantizar seguridad absoluta.',
+          'Cuando los datos ya no resulten necesarios y no exista una obligación que requiera conservarlos, podrán eliminarse, anonimizarse o bloquearse, según corresponda.',
         ],
       },
       {
-        title: 'Derechos de acceso, rectificación, actualización y supresión',
+        title: 'Tus derechos',
         paragraphs: [
-          'La persona titular puede solicitar acceso a sus datos; la respuesta debe darse dentro de 10 días corridos. Puede pedir rectificación o actualización de datos inexactos y supresión cuando corresponda; la respuesta debe darse dentro de 5 días hábiles. El borrador no implementa un trámite automático: el marcador de contacto de privacidad indica dónde presentar la solicitud.',
+          'Podés solicitar acceso a tus datos personales, su rectificación o actualización y, cuando corresponda, su supresión. Para ejercer estos derechos, escribí al contacto de privacidad indicado en la sección Responsable.',
         ],
       },
       {
@@ -81,7 +120,14 @@ export const legalContent = {
       {
         title: 'Personas menores de edad',
         paragraphs: [
-          'El registro solicita fecha de nacimiento, pero el sistema no aplica una edad mínima ni un flujo de autorización de responsables adultos. La política del estudio debe definirse antes de publicar: [DEFINIR SI SE ADMITEN MENORES EN EL ESTUDIO].',
+          'Los servicios están destinados a personas de 18 años o más. No se admiten menores de edad. Actualmente, el sitio no verifica la edad automáticamente.',
+        ],
+      },
+      {
+        title: 'Cambios y contacto',
+        paragraphs: [
+          'Esta política puede actualizarse para reflejar cambios en los servicios, herramientas, proveedores o tratamientos de datos, o cuando existan cambios tecnológicos, operativos o en la normativa aplicable. La versión vigente se publicará en esta página y mostrará la fecha de su última actualización.',
+          'Para consultas sobre privacidad, utilizá el contacto indicado en la sección Responsable.',
         ],
       },
     ],

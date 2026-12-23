@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\PaymentStudentController;
 use App\Http\Controllers\Api\StandalonePaymentController;
 use App\Http\Controllers\Api\PublicYogaCyclesController;
 use App\Http\Controllers\Api\PublicContactController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\YoguiniController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,8 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::post('/login', [YoguiniController::class, 'login'])->middleware('throttle:login');
+Route::post('/password/forgot', [PasswordResetController::class, 'forgot'])->middleware('throttle:password-forgot');
+Route::post('/password/reset', [PasswordResetController::class, 'reset'])->middleware('throttle:password-reset');
 Route::post('/yoguinis', [YoguiniController::class, 'store'])->middleware('throttle:registration');
 Route::get('/public/yoga/cycles', [PublicYogaCyclesController::class, 'index'])->middleware('throttle:public-yoga-cycles');
 Route::get('/public/balance-fitboard/cycles', [PublicYogaCyclesController::class, 'balanceFitboard'])->middleware('throttle:public-yoga-cycles');

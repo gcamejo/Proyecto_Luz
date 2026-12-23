@@ -5,7 +5,7 @@ export const POLICY_DRAFT = true
 export const legalContent = {
   privacidad: {
     title: 'Política de Privacidad',
-    introduction: 'Este borrador explica cómo Un Toque de Luz trata los datos personales de quienes utilizan el sitio y sus servicios. Debe completarse y revisarse legalmente antes de su publicación definitiva.',
+    introduction: 'Esta Política de Privacidad explica cómo Un Toque de Luz recopila, utiliza, conserva y protege los datos personales de usuarios, alumnos, compradores, Coaches, postulantes y personas que interactúan con nuestro sitio y servicios.',
     sections: [
       {
         title: 'Responsable',

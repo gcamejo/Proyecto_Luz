@@ -1,11 +1,11 @@
-export const POLICY_VERSION = 'borrador-2026-12-26-v4'
+export const POLICY_VERSION = 'borrador-2026-12-26-v5'
 export const POLICY_UPDATED_AT = '2026-12-26'
 export const POLICY_DRAFT = true
 
 export const legalContent = {
   privacidad: {
     title: 'Política de Privacidad',
-    introduction: 'Este es un borrador para revisión legal. Describe el funcionamiento observado del sistema; completá los datos marcados antes de publicarlo como versión definitiva.',
+    introduction: 'Esta Política de Privacidad explica cómo Un Toque de Luz recopila, utiliza, conserva y protege los datos personales de usuarios, alumnos, compradores, Coaches, postulantes y personas que interactúan con nuestro sitio y servicios.',
     sections: [
       {
         title: 'Responsable',
@@ -14,6 +14,13 @@ export const legalContent = {
           '[COMPLETAR CUIT/DNI]',
           '[COMPLETAR DOMICILIO]',
           '[COMPLETAR EMAIL DE CONTACTO PRIVACIDAD]',
+        ],
+      },
+      {
+        title: 'Alcance de esta Política',
+        paragraphs: [
+          'Esta Política se aplica a los datos personales tratados por Un Toque de Luz a través del sitio web, formularios, cuentas de usuario, procesos de compra, comunicaciones, cursos, programas y demás servicios relacionados.',
+          'Cuando un servicio específico requiera condiciones adicionales de privacidad, dichas condiciones podrán informarse de manera complementaria.',
         ],
       },
       {
@@ -34,11 +41,65 @@ export const legalContent = {
         ],
       },
       {
-        title: 'Finalidades',
+        title: 'Qué datos personales podemos recopilar',
+        paragraphs: [
+          'Los datos tratados dependerán de la forma en que cada persona interactúe con Un Toque de Luz.',
+          'Podemos recopilar, entre otros:',
+          '* Nombre y apellido.',
+          '* Correo electrónico.',
+          '* Número de teléfono.',
+          '* Documento o información identificatoria cuando resulte necesaria.',
+          '* CUIT o información fiscal cuando corresponda.',
+          '* Domicilio de facturación.',
+          '* Domicilio de entrega.',
+          '* Ciudad, provincia y país.',
+          '* Información relacionada con compras y pedidos.',
+          '* Información necesaria para gestionar una cuenta de usuario.',
+          '* Información enviada mediante formularios de contacto.',
+          '* Información relacionada con cursos, programas o contenidos utilizados.',
+          '* Comunicaciones mantenidas con Un Toque de Luz.',
+          '* Dirección IP.',
+          '* Tipo de navegador y dispositivo.',
+          '* Información técnica relacionada con la navegación por el sitio.',
+          '* Identificadores asociados a cookies u otras tecnologías similares.',
+        ],
+      },
+      {
+        title: 'Datos sensibles',
+        paragraphs: [
+          'Un Toque de Luz no solicita datos sensibles como regla general mediante sus formularios de contacto o procesos comerciales ordinarios.',
+          'Recomendamos no enviar voluntariamente información médica, diagnósticos, antecedentes clínicos u otros datos sensibles a través de formularios generales o correos electrónicos salvo que resulte estrictamente necesario para una finalidad previamente informada.',
+          'Las consultas relacionadas con condiciones de salud deben ser evaluadas por los profesionales correspondientes y no sustituyen una consulta médica o profesional.',
+        ],
+      },
+      {
+        title: 'Cómo obtenemos los datos',
+        paragraphs: [
+          'Podemos obtener información directamente de la persona cuando:',
+          '* Completa un formulario.',
+          '* Se comunica por correo electrónico.',
+          '* Crea una cuenta.',
+          '* Realiza una Reserva.',
+          '* Solicita información.',
+          '* Accede a un curso o programa.',
+          '* Se registra como alumno.',
+          '* Se comunica con nuestro equipo.',
+          'También pueden generarse automáticamente determinados datos técnicos cuando una persona navega por el sitio.',
+        ],
+      },
+      {
+        title: 'Para qué utilizamos los datos',
         paragraphs: [
           'Los datos se usan para crear y administrar cuentas, verificar el correo de cuentas nuevas y cambios de email, mostrar actividades, organizar ciclos y horarios, gestionar inscripciones, reservas, asistencia y créditos, registrar cargos/pagos manuales, recuperar el acceso mediante un código enviado al correo registrado y enviar avisos de alta o cambio de contraseña.',
           'Los datos del formulario público se usan exclusivamente para remitir la consulta al destinatario administrativo configurado y posibilitar su respuesta.',
           'El acceso administrativo permite consultar datos de alumnos y gestionar clases y pagos según los permisos del sistema.',
+          'Utilizamos los datos para responder consultas, administrar cuentas, organizar clases y actividades, gestionar reservas y pagos, enviar comunicaciones relacionadas con los servicios y proteger el sitio.',
+          'También podemos tratarlos para cumplir obligaciones legales y atender solicitudes o reclamos.',
+          'Proteger la seguridad del sitio y sus usuarios.',
+          'Analizar y mejorar el funcionamiento del sitio.',
+          'Comprender de manera agregada cómo se utilizan nuestros contenidos.',
+          'Enviar comunicaciones relacionadas con los servicios contratados.',
+          'Enviar otras comunicaciones cuando exista una base válida para hacerlo.',
         ],
       },
       {
@@ -49,28 +110,29 @@ export const legalContent = {
           'Resend es un proveedor externo de envío de correo y recibe los datos incluidos en la consulta de `/contacto` para entregarlos al destinatario administrativo. El remitente se configura con `RESEND_CONTACT_FROM_EMAIL`, que debe pertenecer a un subdominio verificado en Resend; el destinatario se configura con `CONTACT_RECIPIENT_EMAIL`. El servicio también requiere `RESEND_API_KEY`. Si falta o falla la configuración, la API devuelve un error de servicio y no anuncia un envío exitoso. Los correos de alta y recuperación de contraseña usan el remitente `RESEND_FROM_EMAIL`.',
           'El sitio puede abrir enlaces `wa.me` al hacer clic en WhatsApp. El enlace incluye el número de destino y el texto de consulta; la persona continúa en WhatsApp y decide si envía el mensaje. El código no permite determinar el país/región en que WhatsApp/Meta procesa esa conversación.',
           'No se encontraron mapas, videos, redes sociales embebidas, fuentes remotas ni servicios de analítica cargados por el frontend. Los paquetes de frontend se descargan durante el build, no desde el navegador del alumno.',
+          'Podemos recurrir a proveedores de alojamiento, correo electrónico y otros servicios tecnológicos para operar el sitio. Estos proveedores acceden a los datos que necesitan para prestar sus servicios y pueden procesarlos fuera de Argentina, de acuerdo con la normativa aplicable.',
+          'El sitio puede contener enlaces a servicios externos, como WhatsApp, que tienen sus propias políticas de privacidad.',
         ],
       },
       {
         title: 'Almacenamiento en el navegador',
         paragraphs: [
-          'Para mantener la sesión durante la pestaña actual, React guarda en `sessionStorage` la clave `un-toque-de-luz.auth-session`, con el token Bearer de Sanctum y los datos de usuario necesarios para la interfaz. No guarda la contraseña. La clave se borra al cerrar sesión o si el contenido no es válido; `sessionStorage` se limita a la sesión/pestaña del navegador.',
-          'La autorización de la API se realiza con el token Bearer guardado en `sessionStorage`, no mediante una cookie de sesión. El login actual no requiere la cookie CSRF de Sanctum. El comportamiento del navegador/proveedor debe verificarse al desplegar en subdominios HTTPS.',
+          'El sitio utiliza el almacenamiento del navegador para mantener la sesión mientras usás la pestaña. La información de sesión se elimina al cerrar sesión.',
         ],
       },
       {
-        title: 'Conservación y eliminación',
+        title: 'Conservación y seguridad',
         paragraphs: [
-          'Las cuentas con inscripciones, reservas o registros de consentimiento legal no pueden borrarse físicamente desde administración; el sistema rechaza la operación y conserva el historial. Los cargos, pagos de alumnos y aplicaciones se anulan/cambian de estado en vez de borrarse físicamente. Las clases se archivan con borrado lógico y los créditos vencidos pasan a estado “vencida”, sin eliminar su fila.',
-          'Administración puede eliminar una actividad si todas sus reservas están canceladas; también se eliminan sus encuentros y reservas canceladas. Para cada pago individual vinculado, administración elige conservarlo o eliminarlo definitivamente. Un pago conservado mantiene datos históricos de la actividad y de su reserva, incluidos correo y teléfono. Al eliminar una actividad permitida también se borra su imagen subida correspondiente; reemplazar una imagen no elimina automáticamente la anterior.',
-          'Las notificaciones pueden borrarse manualmente después de leídas. No hay una purga automática de tokens vencidos, notificaciones, pagos o historial contable implementada por la aplicación.',
-          'El plazo de conservación legal debe completarse con asesoramiento: [COMPLETAR PLAZO EN AÑOS, EJ: 10 AÑOS]. La configuración de producción de logs diarios prevé 7 días; la retención de logs de acceso del hosting depende del proveedor y no se verificó desde este proyecto.',
+          'Los datos se conservan durante el tiempo necesario para las finalidades informadas y para cumplir obligaciones legales o atender eventuales reclamos.',
+          'Se adoptan medidas destinadas a proteger los datos personales frente a accesos o usos no autorizados.',
+          'Sin embargo, ningún sistema informático, servicio de Internet o mecanismo de almacenamiento puede garantizar seguridad absoluta.',
+          'Cuando los datos ya no resulten necesarios y no exista una obligación que requiera conservarlos, podrán eliminarse, anonimizarse o bloquearse, según corresponda.',
         ],
       },
       {
-        title: 'Derechos de acceso, rectificación, actualización y supresión',
+        title: 'Tus derechos',
         paragraphs: [
-          'La persona titular puede solicitar acceso a sus datos; la respuesta debe darse dentro de 10 días corridos. Puede pedir rectificación o actualización de datos inexactos y supresión cuando corresponda; la respuesta debe darse dentro de 5 días hábiles. El borrador no implementa un trámite automático: el marcador de contacto de privacidad indica dónde presentar la solicitud.',
+          'Podés solicitar acceso a tus datos personales, su rectificación o actualización y, cuando corresponda, su supresión. Para ejercer estos derechos, escribí al contacto de privacidad indicado en la sección Responsable.',
         ],
       },
       {
@@ -83,20 +145,27 @@ export const legalContent = {
       {
         title: 'Personas menores de edad',
         paragraphs: [
-          'El registro solicita fecha de nacimiento, pero el sistema no aplica una edad mínima ni un flujo de autorización de responsables adultos. La política del estudio debe definirse antes de publicar: [DEFINIR SI SE ADMITEN MENORES EN EL ESTUDIO].',
+          'Los servicios están destinados a personas de 18 años o más. No se admiten menores de edad. Actualmente, el sitio no verifica la edad automáticamente.',
+        ],
+      },
+      {
+        title: 'Cambios y contacto',
+        paragraphs: [
+          'Esta política puede actualizarse para reflejar cambios en los servicios, herramientas, proveedores o tratamientos de datos, o cuando existan cambios tecnológicos, operativos o en la normativa aplicable. La versión vigente se publicará en esta página y mostrará la fecha de su última actualización.',
+          'Para consultas sobre privacidad, utilizá el contacto indicado en la sección Responsable.',
         ],
       },
     ],
   },
   terminos: {
     title: 'Términos y Condiciones',
-    introduction: 'Este es un borrador para revisión legal. Resume lo que permite actualmente la aplicación y no reemplaza la definición comercial ni el asesoramiento profesional.',
+    introduction: 'Estos Términos y Condiciones regulan el acceso y uso del sitio web Un Toque de Luz, así como la contratación de productos, contenidos, cursos, programas y servicios ofrecidos a través de la plataforma. Al acceder o usar el servicio, aceptás estas condiciones de manera plena y sin reservas.',
     sections: [
       {
         title: 'Ciclos, horarios e inscripción',
         paragraphs: [
           'Las clases se organizan en ciclos con fechas, horarios semanales, cupos y precio publicados. Para inscribirse al ciclo, la persona crea una cuenta, elige la cantidad de horarios indicada y confirma la inscripción. También puede reservar clases individuales de los ciclos disponibles al precio individual publicado. Las reservas se generan para cada clase futura disponible.',
-          'El ciclo puede pausarse o archivarse por administración. El sistema conserva el historial de clases, reservas e inscripciones.',
+          'El ciclo puede pausarse, eliminarse o archivarse por administración. El sistema conserva el historial de clases, reservas e inscripciones.',
           'Los encuentros de actividades pueden reservarse con o sin cuenta, sujeto a cupo. La reserva queda pendiente de seña y ocupa un lugar hasta que administración la confirme o la dé de baja.',
         ],
       },
@@ -109,9 +178,11 @@ export const legalContent = {
       {
         title: 'Cancelaciones por parte del alumno',
         paragraphs: [
-          'La cancelación de una reserva genera un crédito de recuperación cuando se realiza con al menos {{horas_aviso_minimas}} horas de anticipación al inicio de la clase. El valor se obtiene de la configuración vigente del sistema.',
-          'El crédito vence el último día del mes en que se dictaba la clase cancelada. Puede usarse en una clase futura del mismo mes, sujeto a cupo, y queda asociado a la cuenta que lo generó. La aplicación no permite transferirlo a otra cuenta ni canjearlo por dinero.',
+          'La cancelación de una reserva genera un crédito de recuperación cuando se realiza con al menos 24 horas de anticipación al inicio de la clase. El valor se obtiene de la configuración vigente del sistema.',
+          'El crédito vence el último día del mes en que se dictaba la clase cancelada. Puede usarse en una clase futura del mismo mes, sujeto a cupo y disponibilidad, y queda asociado a la cuenta que lo generó. La aplicación no permite transferirlo a otra cuenta ni canjearlo por dinero.',
           'Con menos del aviso mínimo no se genera crédito. Si se cancela una reserva de recuperación con aviso, el crédito original puede volver a quedar disponible sin crear una cadena de créditos.',
+          'Si no se cumple con el aviso mínimo, no se genera crédito y la reserva queda como cancelada sin recuperación.',
+          'Un toque de Luz se reserva el derecho de modificar o decidir unilateralmente estas políticas de cancelación en cualquier momento ante cualquier circunstancia de conflicto, notificando a los usuarios según corresponda.',
         ],
       },
       {
@@ -125,19 +196,35 @@ export const legalContent = {
         paragraphs: [
           'La aplicación registra pagos manualmente desde administración; no integra una pasarela de pago ni cobra automáticamente. Los pagos pueden aplicarse a cargos, registrar pagos parciales o generar saldo a favor, que se calcula como dinero recibido menos aplicaciones vigentes. Administración puede aplicar ese saldo a cargos pendientes.',
           'Para los encuentros de actividades se informa el precio total y la seña; administración verifica la seña y confirma la reserva manualmente.',
+          'Las señas de los encuentros son compromiso de asistencia y no son reembolsables.',
           'Los cargos mantienen estados pendiente, parcial, pagado o anulado. El sistema registra vencimientos cuando se informan, pero no calcula intereses, recargos automáticos ni acciones de cobranza por mora.',
         ],
       },
       {
         title: 'Aptitud para la práctica y responsabilidad',
         paragraphs: [
-          'El sistema no solicita ni registra una declaración de aptitud física, lesiones o antecedentes de salud. La declaración y sus efectos jurídicos requieren definición y revisión: [COMPLETAR / REVISAR LEGALMENTE LIMITACIÓN DE RESPONSABILIDAD].',
+          'El sistema no solicita ni registra una declaración de aptitud física, lesiones o antecedentes de salud. Los usuarios son responsables de su propia aptitud para participar en las actividades ofrecidas.',
+          'Los usuarios deberán presentar un certificado de aptitud física firmado por un profesional competente cuando sea requerido por la administración.',
+          'La responsabilidad por cualquier lesión o daño durante la participación en las actividades recae exclusivamente en el usuario.',
+          'Ante una lesión, condición médica, rehabilitación, embarazo u otra situación particular, corresponde consultar al profesional adecuado antes de iniciar o modificar una práctica de actividad física.',
+          'Los usuarios deberán informar cualquier condición médica, lesión, operación o limitación física que pueda afectar su participación en las actividades.',
+          'La administración se reserva el derecho de solicitar documentación adicional o restringir la participación en actividades según corresponda para garantizar la seguridad de los usuarios.',
         ],
       },
       {
-        title: 'Ley aplicable y jurisdicción',
+        title: 'Funcionamiento y responsabilidad',
         paragraphs: [
-          'La ley aplicable y jurisdicción deben completarse antes de aceptar estos términos: Tribunales Ordinarios en lo Comercial de [COMPLETAR JURISDICCIÓN / CIUDAD].',
+          'Un Toque de Luz procura mantener el sitio, sus contenidos y la información comercial disponibles y actualizados.',
+          'No obstante, no se garantiza la disponibilidad continua ni la exactitud de la información, y los usuarios participan bajo su propio riesgo.',
+          'Sin perjuicio de los derechos que correspondan legalmente, el funcionamiento del sitio puede verse temporalmente afectado por tareas de mantenimiento, actualizaciones, problemas tecnológicos, servicios de terceros o circunstancias externas al control razonable de Un Toque de Luz.',
+          'La administración no se hace responsable por daños, pérdidas o perjuicios derivados del uso del sitio o de la información proporcionada.',
+        ],
+      },
+      {
+        title: 'Legislación aplicable',
+        paragraphs: [
+          'Estos Términos y Condiciones se interpretarán conforme a la legislación aplicable en la República Argentina.',
+          'Esta disposición se entiende sin perjuicio de las normas imperativas y derechos que puedan corresponder a consumidores y usuarios.',
         ],
       },
     ],

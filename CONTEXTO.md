@@ -91,7 +91,7 @@ Secuencia sugerida después de revisar el script:
 
 ## Privacidad, términos y consentimiento
 
-La fuente única del borrador está en `React.js/un_toque_de_luz/src/content/legalContent.js`: `borrador-2026-12-26-v4`, actualizado el `2026-12-26`. Las páginas públicas y el gate usan esa versión. No publicar como texto definitivo hasta resolver los marcadores y aprobar el contenido legalmente.
+La fuente única del borrador está en `React.js/un_toque_de_luz/src/content/legalContent.js`: `borrador-2026-12-26-v5`, actualizado el `2026-12-26`. Las páginas públicas y el gate usan esa versión. No publicar como texto definitivo hasta resolver los marcadores y aprobar el contenido legalmente.
 
 | Datos observados | Uso/riesgo relevante |
 |---|---|
@@ -99,7 +99,7 @@ La fuente única del borrador está en `React.js/un_toque_de_luz/src/content/leg
 | Inscripciones, horarios, reservas, asistencia/falta, cancelaciones y créditos | Historial operativo; vencimientos y cancelaciones se conservan. |
 | Cargos, descuentos, pagos y aplicaciones | `nota`, referencias y motivos de descuento/anulación son texto libre y podrían contener datos personales o de salud escritos accidentalmente. |
 | Notificaciones y tokens Sanctum | Notificaciones de registro incluyen nombre/email/fecha; tokens se guardan como hash. Resend envía avisos transaccionales configurados. |
-| Consentimiento y residuos legacy | `consentimientos` registra usuario, tipo, versión y fecha/hora, sin IP. `password_resets` y `failed_jobs` legacy contienen email/token y payload/excepción, respectivamente. |
+| Consentimiento y recuperación | `consentimientos` registra usuario, tipo, versión y fecha/hora, sin IP. Los códigos de recuperación y verificación se guardan como hash; `password_resets` y `failed_jobs` legacy contienen email/token y payload/excepción, respectivamente. |
 | Navegador e integraciones | Bearer token y datos de interfaz en `sessionStorage`; puede emitirse `XSRF-TOKEN` técnico. WhatsApp se abre por enlace. No se detectó analítica ni contenido remoto embebido. |
 
 No hay campos estructurados para salud, lesiones o aptitud física, pero el texto libre puede recibirlos. La recuperación de contraseña y la verificación de email usan códigos de un solo uso enviados mediante Resend. La conservación no tiene purga automática general; los plazos legales y logs del hosting requieren confirmar con asesoría/proveedor. El borrado físico de una cuenta se rechaza cuando conserva reservas, inscripciones o consentimientos. Pagos/cargos se anulan y conservan; no se borran como historial.
@@ -109,12 +109,14 @@ El registro requiere aceptar ambos documentos. Una versión nueva vuelve a bloqu
 Decisiones que bloquean la publicación definitiva y el release:
 
 - Identidad legal, CUIT/DNI, domicilio y email de privacidad.
-- Si se admiten menores y si se recolecta información de salud en campos libres.
+- La política indica que no se admiten menores de 18 años, pero el sistema aún no valida la edad. Definir su implementación y si se recolecta información de salud en campos libres.
 - Plazo legal de conservación, jurisdicción y revisión de la limitación de responsabilidad/aptitud.
 - Política de cancelación del estudio: el comportamiento actual expira créditos al final del mes; no reprograma automáticamente ni mantiene crédito sin vencimiento. Definir la política antes de afirmar otra cosa.
 - Confirmar contrato, subprocesadores y región vigente de Resend/WhatsApp y los plazos de respuesta legal con asesoría.
 
-`npm run check:legal` actualmente falla solo por diez marcadores deliberados; no es un fallo técnico ni se deben reemplazar por datos inventados. El release debe permanecer bloqueado hasta completar la revisión.
+El borrador de privacidad fue simplificado sin cambiar la versión compartida. Antes de publicar una versión revisada, actualizar la versión y fecha de forma coordinada en frontend y backend para que las aceptaciones reflejen el texto vigente.
+
+`npm run check:legal` bloquea el release mientras existan marcadores deliberados o el contenido siga en borrador; no se deben reemplazar por datos inventados. El release debe permanecer bloqueado hasta completar la revisión.
 
 El build del API se hace con `composer install --no-dev --optimize-autoloader`; el `composer.json` fija `config.platform.php=8.3`. En este hosting no usar `config:cache` ni `route:cache`: no hay consola para regenerarlas al cambiar el `.env`, y una cache vieja puede retener configuración anterior. La aplicación funciona con la carga normal de configuración.
 

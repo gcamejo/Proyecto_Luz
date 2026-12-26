@@ -54,11 +54,29 @@ test('legal version matches backend defaults and production environment example'
 })
 
 test('legal content keeps one versioned source and is explicitly marked as draft', () => {
-  assert.equal(POLICY_VERSION, 'borrador-2026-12-26-v4')
+  assert.equal(POLICY_VERSION, 'borrador-2026-12-26-v5')
   assert.equal(POLICY_UPDATED_AT, '2026-12-26')
   assert.equal(POLICY_DRAFT, true)
   assert.ok(legalContent.privacidad.sections.length > 0)
   assert.ok(legalContent.terminos.sections.length > 0)
+})
+
+test('privacy policy states the minimum age without claiming automatic verification', () => {
+  const agePolicy = legalContent.privacidad.sections.find((section) => section.title === 'Personas menores de edad')
+  assert.ok(agePolicy)
+  assert.match(agePolicy.paragraphs.join(' '), /18 años o más/)
+  assert.match(agePolicy.paragraphs.join(' '), /no verifica la edad automáticamente/)
+})
+
+test('merged privacy policy preserves contact and account verification disclosures', () => {
+  const sections = legalContent.privacidad.sections
+  const purposes = sections.find(section => section.title === 'Para qué utilizamos los datos')
+  const providers = sections.find(section => section.title === 'Proveedores y enlaces externos')
+  const details = sections.find(section => section.title === 'Datos que trata el sistema')
+
+  assert.match(purposes.paragraphs.join(' '), /formulario público/)
+  assert.match(providers.paragraphs.join(' '), /Resend es un proveedor externo/)
+  assert.match(details.paragraphs.join(' '), /verificar el email mediante un código/)
 })
 
 test('yoga practices retain photos and footer contact details are environment-configurable', () => {

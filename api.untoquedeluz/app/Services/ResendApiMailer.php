@@ -13,10 +13,19 @@ class ResendApiMailer
     private const ENDPOINT = 'https://api.resend.com/emails';
     private const TIMEOUT_SECONDS = 5;
 
-    public function send(string $recipient, string $subject, string $text, string $idempotencyKey, string $purpose)
+    public function send(
+        string $recipient,
+        string $subject,
+        string $text,
+        string $idempotencyKey,
+        string $purpose,
+        ?string $fromOverride = null,
+        ?string $replyTo = null
+    )
     {
         $apiKey = trim((string) config('services.resend.api_key'));
-        $from = trim((string) config('services.resend.from'));
+        $from = trim((string) ($fromOverride ?? config('services.resend.from')));
+        $caBundle = trim((string) config('services.resend.ca_bundle'));
 
         if ($apiKey === '' || $from === '' || trim($recipient) === '') {
             Log::warning('Resend email skipped because configuration is incomplete.', [
@@ -25,11 +34,33 @@ class ResendApiMailer
             return false;
         }
 
+        if ($caBundle !== '' && !is_file($caBundle)) {
+            Log::warning('Resend CA bundle is not available.', [
+                'purpose' => $purpose,
+            ]);
+            return false;
+        }
+
         try {
             $request = Http::acceptJson();
 
+            if ($caBundle !== '') {
+                $request = $request->withOptions(['verify' => $caBundle]);
+            }
+
             if (!ResendSslPolicy::shouldVerify((string) config('app.env'), (bool) config('services.resend.verify_ssl', true))) {
                 $request = $request->withoutVerifying();
+            }
+
+            $payload = [
+                'from' => $from,
+                'to' => [$recipient],
+                'subject' => $subject,
+                'text' => $text,
+            ];
+
+            if ($replyTo !== null) {
+                $payload['reply_to'] = trim($replyTo);
             }
 
             $response = $request
@@ -39,12 +70,7 @@ class ResendApiMailer
                 ->retry(2, 250, function ($exception) {
                     return $exception instanceof ConnectionException;
                 })
-                ->post(self::ENDPOINT, [
-                    'from' => $from,
-                    'to' => [$recipient],
-                    'subject' => $subject,
-                    'text' => $text,
-                ]);
+                ->post(self::ENDPOINT, $payload);
 
             if ($response->successful()) {
                 return true;

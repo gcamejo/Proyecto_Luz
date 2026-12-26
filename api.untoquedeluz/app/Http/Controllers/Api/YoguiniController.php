@@ -8,6 +8,7 @@ use App\Http\Requests\StoreYoguiniRequest;
 use Illuminate\Http\Request;
 use App\Models\Yoguini;
 use App\Services\LegalConsentService;
+use App\Services\EmailVerificationService;
 use App\Services\PasswordChangeNotifier;
 use App\Notifications\PrivacyDeletionRequestedNotification;
 use App\Models\Cargo;
@@ -50,7 +51,11 @@ class YoguiniController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(StoreYoguiniRequest $request, LegalConsentService $consents)
+    public function store(
+        StoreYoguiniRequest $request,
+        LegalConsentService $consents,
+        EmailVerificationService $verification
+    )
     {
         $validated = $request->validated();
         unset($validated['acepta_legal']);
@@ -65,6 +70,7 @@ class YoguiniController extends Controller
             return $student;
         });
 
+        $verification->sendCode($Yoguini);
         $registeredAt = now(config('app.timezone'))->toIso8601String();
         app()->terminating(function () use ($Yoguini, $registeredAt) {
             app(RegistrationNotifier::class)->notifyAdmins($Yoguini, $registeredAt);
@@ -73,13 +79,17 @@ class YoguiniController extends Controller
         return response()->json($Yoguini->makeHidden(['password']), 201);
     }
 
-    public function storeByAdmin(AdminStoreYoguiniRequest $request)
+    public function storeByAdmin(
+        AdminStoreYoguiniRequest $request,
+        EmailVerificationService $verification
+    )
     {
         $validated = $request->validated();
         $student = new Yoguini($validated);
         $student->password = Hash::make($validated['password']);
         $student->perfil = 'user';
         $student->save();
+        $verification->sendCode($student);
 
         return response()->json($student->makeHidden(['password']), 201);
     }
@@ -113,7 +123,7 @@ class YoguiniController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, EmailVerificationService $verification)
     {
         $Yoguini = Yoguini::findOrFail($id);
         $validated = $request->validate([
@@ -126,8 +136,19 @@ class YoguiniController extends Controller
             'email' => ['nullable', 'email', 'max:100', Rule::unique('yoguinis', 'email')->ignore($Yoguini->id)],
         ]);
 
+        $emailChanged = isset($validated['email'])
+            && strcasecmp(trim($validated['email']), (string) $Yoguini->email) !== 0;
+        if ($emailChanged) {
+            $Yoguini->email_verified_at = null;
+        }
+
         $Yoguini->fill($validated);
         $Yoguini->save();
+
+        if ($emailChanged) {
+            $Yoguini->tokens()->delete();
+            $verification->sendCode($Yoguini);
+        }
 
         return response()->json($Yoguini->makeHidden(['password']));
     }
@@ -167,7 +188,16 @@ class YoguiniController extends Controller
         
 
         if ($Yoguini && Hash::check($request->password, $Yoguini->password)) {
-                        
+            if ($Yoguini->email_verified_at === null) {
+                return response([
+                    'status_code' => 403,
+                    'code' => 'email_not_verified',
+                    'access_token' => null,
+                    'token_type' => 'Bearer',
+                    'user_log' => null,
+                ]);
+            }
+
             $expiresAt = now(config('app.timezone'))
                 ->addMinutes(config('sanctum.token_ttl_minutes'));
             $token = $Yoguini->createToken('auth_token', ['*'], $expiresAt)->plainTextToken;
@@ -204,7 +234,7 @@ class YoguiniController extends Controller
         return response()->json($request->user()->makeHidden(['password']));
     }
 
-    public function updateProfile(Request $request)
+    public function updateProfile(Request $request, EmailVerificationService $verification)
     {
         $user = $request->user();
         $passwordChanged = $request->filled('password');
@@ -226,8 +256,19 @@ class YoguiniController extends Controller
         }
         unset($validated['password']);
 
+        $emailChanged = isset($validated['email'])
+            && strcasecmp(trim($validated['email']), (string) $user->email) !== 0;
+        if ($emailChanged) {
+            $user->email_verified_at = null;
+        }
+
         $user->fill($validated);
         $user->save();
+
+        if ($emailChanged) {
+            $user->tokens()->delete();
+            $verification->sendCode($user);
+        }
 
         if ($passwordChanged) {
             $changedAt = now(config('app.timezone'))->toIso8601String();

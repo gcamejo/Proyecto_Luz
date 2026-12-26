@@ -28,6 +28,8 @@ return [
         'key' => env('RESEND_KEY'),
         'api_key' => env('RESEND_API_KEY'),
         'from' => env('RESEND_FROM_EMAIL'),
+        'contact_from' => env('RESEND_CONTACT_FROM_EMAIL'),
+        'ca_bundle' => env('RESEND_CA_BUNDLE'),
         'verify_ssl' => env('RESEND_VERIFY_SSL', true),
     ],
 

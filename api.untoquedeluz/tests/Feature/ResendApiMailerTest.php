@@ -7,6 +7,7 @@ use App\Support\ResendSslPolicy;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class ResendApiMailerTest extends TestCase
@@ -67,6 +68,30 @@ class ResendApiMailerTest extends TestCase
             'Nuevo registro',
             'Registro',
             'registration-43',
+            'registration'
+        );
+
+        $this->assertFalse($sent);
+        Http::assertNothingSent();
+    }
+
+    public function test_does_not_send_when_configured_ca_bundle_is_missing()
+    {
+        config([
+            'services.resend.api_key' => 'test-resend-key',
+            'services.resend.from' => 'alerts@example.test',
+            'services.resend.ca_bundle' => $this->app->basePath('missing-ca-bundle.pem'),
+        ]);
+        Http::fake();
+        Log::shouldReceive('warning')
+            ->once()
+            ->with('Resend CA bundle is not available.', ['purpose' => 'registration']);
+
+        $sent = app(ResendApiMailer::class)->send(
+            'admin@example.test',
+            'Nuevo registro',
+            'Registro',
+            'registration-46',
             'registration'
         );
 

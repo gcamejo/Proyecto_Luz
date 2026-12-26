@@ -42,6 +42,8 @@ import BalanceFitboard from "./BalanceFitboard"
 import Perfil from "./Perfil"
 import LegalPage from "./LegalPage"
 import Contacto from "./Contacto"
+import PasswordRecovery from "./PasswordRecovery"
+import EmailVerification from "./EmailVerification"
 
 
 
@@ -78,6 +80,8 @@ return (
                   <Route path="/actividades" element={<Actividades admin={false}/>}/>
                   <Route path="/contacto" element={<Contacto/>}/>
                   <Route path="/login" element={<Login/>}/>
+                  <Route path="/recuperar-contrasena" element={<PasswordRecovery/>}/>
+                  <Route path="/verificar-email" element={<EmailVerification/>}/>
                   <Route path="/cargarFicha/" element={<FichaCreate/>}/>
                   <Route path="/privacidad" element={<LegalPage/>}/>
                   <Route path="/terminos" element={<LegalPage/>}/>

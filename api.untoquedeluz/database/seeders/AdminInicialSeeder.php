@@ -43,6 +43,7 @@ class AdminInicialSeeder extends Seeder
             $admin->password = Hash::make($password);
         }
 
+        $admin->email_verified_at ??= now();
         $admin->perfil = 'Admin';
         $admin->save();
     }

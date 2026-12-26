@@ -1,5 +1,5 @@
-export const POLICY_VERSION = 'borrador-2026-10-23-v1'
-export const POLICY_UPDATED_AT = '2026-10-23'
+export const POLICY_VERSION = 'borrador-2026-12-26-v4'
+export const POLICY_UPDATED_AT = '2026-12-26'
 export const POLICY_DRAFT = true
 
 export const legalContent = {
@@ -20,7 +20,8 @@ export const legalContent = {
         title: 'Datos que trata el sistema',
         paragraphs: [
           'Para crear una cuenta se solicitan nombre, apellido, domicilio, número, teléfono, fecha de nacimiento, email y contraseña. La contraseña se almacena como hash y no se devuelve en las respuestas normales de la API.',
-          'El formulario público `/contacto` recibe nombre, correo electrónico, rubro seleccionado (Yoga o Muebles LED) y mensaje. Esos datos se utilizan para responder la consulta y no se guardan en una tabla propia por la implementación actual.',
+          'Las cuentas nuevas deben verificar el email mediante un código de un solo uso enviado por correo antes de iniciar sesión. El código se almacena como hash, vence a los 15 minutos y permite hasta cinco intentos. Si se modifica el email del perfil, se solicita verificar la nueva dirección y se cierra la sesión actual.',
+          'El formulario público `/contacto` recibe nombre, correo electrónico, rubro seleccionado (Yoga o Muebles LED) y mensaje. Para enviarlo se requiere aceptar esta Política de Privacidad. Los datos se utilizan para responder la consulta y no se guardan en una tabla propia por la implementación actual.',
           'Para limitar abuso, el servicio público usa transitoriamente la dirección IP como clave de límite (hasta 5 solicitudes por minuto por IP).',
           'Para gestionar clases se asocian a la cuenta las inscripciones, horarios elegidos, reservas, asistencia/falta, cancelaciones y créditos de recuperación con su fecha de vencimiento.',
           'Para reservar encuentros de actividades, con o sin cuenta, se solicitan correo electrónico y teléfono. Se conservan el encuentro, el estado de la reserva, el precio y la seña publicados, junto con la fecha y versión de aceptación de esta política.',
@@ -28,14 +29,14 @@ export const legalContent = {
           'Administración también puede registrar pagos individuales sin cuenta, indicando el nombre de la persona y un concepto o actividad, con una reserva vinculada opcionalmente. Esos pagos se conservan por separado de las cuentas de alumnos.',
           'También se guardan notificaciones de registro con nombre, email y fecha; los tokens de acceso se guardan como hash junto con su titular, permisos y fechas de uso/vencimiento. La tabla legacy `users` contiene además campos de autenticación de dos factores; la API actual autentica con `yoguinis`.',
           'El sistema registra cada aceptación de Privacidad y Términos con la cuenta, el tipo de documento, su versión y la fecha/hora. No guarda la dirección IP en ese registro.',
-          'La base legacy conserva `password_resets` (email, token y fecha) y `failed_jobs` (payload/excepción de un trabajo fallido); la API actual no tiene un flujo de restablecimiento de contraseña implementado y usa cola síncrona para los nuevos procesos.',
+          'La base legacy conserva `password_resets` (email, token y fecha). Para recuperar el acceso, la API envía un código de 6 dígitos al correo registrado; guarda solo el hash del código vinculado a la cuenta, vence a los 15 minutos y permite hasta cinco intentos por código. `failed_jobs` conserva payload/excepción de un trabajo fallido; la aplicación usa cola síncrona para los nuevos procesos.',
           'No hay campos estructurados para salud, lesiones ni antecedentes médicos. Los campos libres `nota`, `motivo_descuento`, `motivo_anulacion` y el contenido de notificaciones podrían incluir accidentalmente observaciones de salud: [DEFINIR SI SE RECOLECTAN OBSERVACIONES DE SALUD].',
         ],
       },
       {
         title: 'Finalidades',
         paragraphs: [
-          'Los datos se usan para crear y administrar cuentas, mostrar actividades, organizar ciclos y horarios, gestionar inscripciones, reservas, asistencia y créditos, registrar cargos/pagos manuales y enviar avisos de alta o cambio de contraseña.',
+          'Los datos se usan para crear y administrar cuentas, verificar el correo de cuentas nuevas y cambios de email, mostrar actividades, organizar ciclos y horarios, gestionar inscripciones, reservas, asistencia y créditos, registrar cargos/pagos manuales, recuperar el acceso mediante un código enviado al correo registrado y enviar avisos de alta o cambio de contraseña.',
           'Los datos del formulario público se usan exclusivamente para remitir la consulta al destinatario administrativo configurado y posibilitar su respuesta.',
           'El acceso administrativo permite consultar datos de alumnos y gestionar clases y pagos según los permisos del sistema.',
         ],
@@ -43,8 +44,9 @@ export const legalContent = {
       {
         title: 'Proveedores y enlaces externos',
         paragraphs: [
-          'Resend recibe los emails transaccionales configurados: al registrar una cuenta, el mensaje al administrador puede incluir nombre, email y fecha; al cambiar contraseña, el aviso al correo anterior incluye nombre y fecha, nunca la contraseña. El DPA público de Resend informa que sus operaciones primarias de procesamiento tienen lugar en Estados Unidos; verificá contrato, cuenta y subprocesadores vigentes antes de publicar.',
-          'Las consultas de `/contacto` se envían mediante el mismo cliente HTTP de Resend. El destinatario se configura con `ADMIN_NOTIFICATION_EMAIL`; el servicio requiere además `RESEND_API_KEY` y `RESEND_FROM_EMAIL`. Si falta o falla la configuración, la API devuelve un error de servicio y no anuncia un envío exitoso.',
+          'Resend recibe los emails transaccionales configurados: al registrar una cuenta, el mensaje al administrador puede incluir nombre, email y fecha; para recuperar el acceso, Resend recibe el correo registrado y el código de un solo uso; al cambiar contraseña, el aviso al correo anterior incluye nombre y fecha, nunca la contraseña. El DPA público de Resend informa que sus operaciones primarias de procesamiento tienen lugar en Estados Unidos; verificá contrato, cuenta y subprocesadores vigentes antes de publicar.',
+          'Para verificar una cuenta o una nueva dirección de email, Resend recibe el correo destinatario y un código de un solo uso. Estos mensajes usan `RESEND_FROM_EMAIL`.',
+          'Resend es un proveedor externo de envío de correo y recibe los datos incluidos en la consulta de `/contacto` para entregarlos al destinatario administrativo. El remitente se configura con `RESEND_CONTACT_FROM_EMAIL`, que debe pertenecer a un subdominio verificado en Resend; el destinatario se configura con `CONTACT_RECIPIENT_EMAIL`. El servicio también requiere `RESEND_API_KEY`. Si falta o falla la configuración, la API devuelve un error de servicio y no anuncia un envío exitoso. Los correos de alta y recuperación de contraseña usan el remitente `RESEND_FROM_EMAIL`.',
           'El sitio puede abrir enlaces `wa.me` al hacer clic en WhatsApp. El enlace incluye el número de destino y el texto de consulta; la persona continúa en WhatsApp y decide si envía el mensaje. El código no permite determinar el país/región en que WhatsApp/Meta procesa esa conversación.',
           'No se encontraron mapas, videos, redes sociales embebidas, fuentes remotas ni servicios de analítica cargados por el frontend. Los paquetes de frontend se descargan durante el build, no desde el navegador del alumno.',
         ],

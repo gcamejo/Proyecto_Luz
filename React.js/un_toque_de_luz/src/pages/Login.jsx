@@ -12,8 +12,9 @@ const Login = () => {
   const location = useLocation()
   const { codigo } = useSelector((estado) => estado.codigo)
   const { error } = useSelector((estado) => estado.error)
-  const [values, handleInputChange, setValues] = useForm({ email: '', password: '' })
-  const [mensaje, setMensaje] = useState('')
+  const [values, handleInputChange, setValues] = useForm({ email: location.state?.email || '', password: '' })
+  const [mensaje, setMensaje] = useState(location.state?.verified ? 'Correo verificado. Ya podés iniciar sesión.' : '')
+  const [emailNoVerificado, setEmailNoVerificado] = useState(false)
   const [cargando, setCargando] = useState(false)
   const registrationRedirect = safeInternalRedirect(new URLSearchParams(location.search).get('redirect'))
   const registrationPath = registrationRedirect === '/'
@@ -24,10 +25,16 @@ const Login = () => {
     if (!cargando) return
 
     if (codigo === 200) {
-      const destination = safeInternalRedirect(new URLSearchParams(location.search).get('redirect'))
+      const destination = safeInternalRedirect(new URLSearchParams(location.search).get('redirect') || location.state?.redirect)
       navigate(destination, { replace: true })
+    } else if (codigo === 403) {
+      setMensaje('Verificá tu correo para poder iniciar sesión.')
+      setEmailNoVerificado(true)
+      setValues((actual) => ({ ...actual, password: '' }))
+      setCargando(false)
     } else if (codigo === 404) {
       setMensaje('El email o la contraseña no son válidos.')
+      setEmailNoVerificado(false)
       setValues((actual) => ({ ...actual, password: '' }))
       setCargando(false)
     } else if (error) {
@@ -39,6 +46,7 @@ const Login = () => {
   const handleSubmit = (evento) => {
     evento.preventDefault()
     setMensaje('')
+    setEmailNoVerificado(false)
     dispatch(setCodigo(null))
     dispatch(setError(null))
     setCargando(true)
@@ -86,6 +94,19 @@ const Login = () => {
           />
 
           {mensaje && <p className="login-message" role="alert">{mensaje}</p>}
+          {emailNoVerificado && (
+            <p className="login-register">
+              <Link
+                to='/verificar-email'
+                state={{
+                  email: values.email,
+                  redirect: safeInternalRedirect(new URLSearchParams(location.search).get('redirect') || location.state?.redirect),
+                }}
+              >
+                Ingresar o reenviar código de verificación
+              </Link>
+            </p>
+          )}
 
           <button className="login-submit" type="submit" disabled={cargando}>
             {cargando ? (
@@ -96,6 +117,9 @@ const Login = () => {
             ) : 'Ingresar'}
           </button>
 
+          <p className="login-register">
+            <Link to="/recuperar-contrasena">¿Olvidaste tu contraseña?</Link>
+          </p>
           <p className="login-register">
             ¿Todavía no tenés usuario? <Link to={registrationPath}>Registrate</Link>
           </p>

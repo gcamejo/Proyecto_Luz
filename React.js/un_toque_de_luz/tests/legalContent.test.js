@@ -54,8 +54,8 @@ test('legal version matches backend defaults and production environment example'
 })
 
 test('legal content keeps one versioned source and is explicitly marked as draft', () => {
-  assert.equal(POLICY_VERSION, 'borrador-2026-10-23-v1')
-  assert.equal(POLICY_UPDATED_AT, '2026-10-23')
+  assert.equal(POLICY_VERSION, 'borrador-2026-12-26-v4')
+  assert.equal(POLICY_UPDATED_AT, '2026-12-26')
   assert.equal(POLICY_DRAFT, true)
   assert.ok(legalContent.privacidad.sections.length > 0)
   assert.ok(legalContent.terminos.sections.length > 0)

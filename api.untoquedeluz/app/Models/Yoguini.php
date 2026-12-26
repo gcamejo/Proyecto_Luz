@@ -29,6 +29,10 @@ class Yoguini extends Authenticatable
 
     protected $hidden = ['password'];
 
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+    ];
+
     public function inscripciones()
     {
         return $this->hasMany(Inscripcion::class, 'user_id');

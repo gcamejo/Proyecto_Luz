@@ -21,6 +21,7 @@ class YoguiniFactory extends Factory
             'telefono' => substr($this->faker->phoneNumber(), 0, 30),
             'fechaNacimiento' => '1990-01-01',
             'email' => $this->faker->unique()->safeEmail(),
+            'email_verified_at' => now(),
             'password' => Hash::make('password'),
             'perfil' => 'user',
         ];

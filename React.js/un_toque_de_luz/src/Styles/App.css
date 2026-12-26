@@ -281,6 +281,29 @@ padding: 10px;
   font-weight: 700;
 }
 
+.recovery-message {
+  margin: 16px 0 0;
+  color: #31583d;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-size: 14px;
+}
+
+.recovery-back {
+  min-height: 42px;
+  margin-top: 12px;
+  border: 1px solid #41664e;
+  border-radius: 3px;
+  color: #315344;
+  background: transparent;
+  font-family: 'Trebuchet MS', sans-serif;
+  font-weight: 700;
+}
+
+.recovery-login-link {
+  align-items: center;
+  text-decoration: none;
+}
+
 @media (max-width: 480px) {
   .form-login {
     width: min(100%, 390px);

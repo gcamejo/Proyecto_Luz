@@ -47,7 +47,9 @@ const FichaCreate = () => {
       } else {
         await dispatch(createFicha(payload))
       }
-      navigate(isAdminCreate ? '/verFichas' : postRegistrationPath === '/' ? '/login' : `/login?redirect=${encodeURIComponent(postRegistrationPath)}`)
+      navigate(isAdminCreate ? '/verFichas' : '/verificar-email', {
+        state: { email: values.email, codeSent: true, redirect: postRegistrationPath },
+      })
     } catch (requestError) {
       setError(errorMessage(requestError))
     } finally {

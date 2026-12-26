@@ -22,6 +22,7 @@ test('contact frontend validates required fields and allowed rubros', () => {
     correo: 'ana@example.com',
     rubro: 'Yoga',
     mensaje: 'Quiero consultar por una clase.',
+    acepta_privacidad: true,
   }), {})
 
   const errors = validateContactPayload({
@@ -29,11 +30,21 @@ test('contact frontend validates required fields and allowed rubros', () => {
     correo: 'correo-malo',
     rubro: 'Otro',
     mensaje: 'corto',
+    acepta_privacidad: false,
   })
   assert.ok(errors.nombre)
   assert.ok(errors.correo)
   assert.ok(errors.rubro)
   assert.ok(errors.mensaje)
+  assert.ok(errors.acepta_privacidad)
+
+  assert.ok(validateContactPayload({
+    nombre: 'Ana\nReply-To: attacker@example.com',
+    correo: 'ana@example.com',
+    rubro: 'Yoga',
+    mensaje: 'Quiero consultar por una clase.',
+    acepta_privacidad: true,
+  }).nombre)
 })
 
 test('contact submit reports success and API errors without losing WhatsApp', async () => {
@@ -49,6 +60,7 @@ test('contact submit reports success and API errors without losing WhatsApp', as
     correo: 'ana@example.com',
     rubro: 'Yoga',
     mensaje: 'Quiero consultar por una clase.',
+    acepta_privacidad: true,
   })
   assert.equal(success.data.message, 'Tu consulta fue recibida correctamente.')
   assert.equal(sent.url, 'api/public/contact')

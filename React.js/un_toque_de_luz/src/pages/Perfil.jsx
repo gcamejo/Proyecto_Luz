@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
 import axios from '../api/axios'
-import { setUsuarioLogueado } from '../store/Slice/loginUsuario/loginUsuario'
+import { deleteUsuario, setUsuarioLogueado } from '../store/Slice/loginUsuario/loginUsuario'
 import '../Styles/Yoguinis.css'
 
 const Perfil = () => {
@@ -125,6 +125,11 @@ const Perfil = () => {
 
     try {
       const { data } = await axios.patch('api/profile', payload)
+      if (data.email_verified_at == null && data.email !== usuarioLogueado?.email) {
+        dispatch(deleteUsuario())
+        navigate('/verificar-email', { replace: true, state: { email: data.email, codeSent: true } })
+        return
+      }
       dispatch(setUsuarioLogueado(data))
       setSuccess('¡Tus datos personales fueron actualizados con éxito!')
       setValues(curr => ({ ...curr, password: '', password_confirmation: '' }))

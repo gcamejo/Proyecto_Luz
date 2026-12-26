@@ -4,7 +4,14 @@ import api from '../api/axios'
 import { submitContact, validateContactPayload } from '../api/contact'
 import '../Styles/Contacto.css'
 
-const initialValues = { nombre: '', correo: '', rubro: '', mensaje: '' }
+const initialValues = {
+  nombre: '',
+  correo: '',
+  rubro: '',
+  mensaje: '',
+  acepta_privacidad: false,
+  company_website: '',
+}
 
 const Contacto = () => {
   const [values, setValues] = useState(initialValues)
@@ -14,8 +21,8 @@ const Contacto = () => {
   const submittingRef = useRef(false)
 
   const update = event => {
-    const { name, value } = event.target
-    setValues(current => ({ ...current, [name]: value }))
+    const { name, type, value, checked } = event.target
+    setValues(current => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
     if (errors[name]) setErrors(current => ({ ...current, [name]: undefined }))
   }
 
@@ -64,6 +71,18 @@ const Contacto = () => {
           </div>
         )}
 
+        <div className='contact-honeypot' aria-hidden='true'>
+          <label htmlFor='contact-company-website'>Dejá este campo vacío</label>
+          <input
+            id='contact-company-website'
+            name='company_website'
+            value={values.company_website}
+            onChange={update}
+            tabIndex={-1}
+            autoComplete='off'
+          />
+        </div>
+
         <div className='contact-field'>
           <label htmlFor='contact-nombre'>Nombre</label>
           <input id='contact-nombre' name='nombre' value={values.nombre} onChange={update} required maxLength='100' autoComplete='name' aria-invalid={Boolean(errors.nombre)} aria-describedby={errors.nombre ? 'contact-nombre-error' : undefined} />
@@ -96,7 +115,21 @@ const Contacto = () => {
           {errors.mensaje && <p id='contact-mensaje-error' className='contact-field-error'>{errors.mensaje}</p>}
         </div>
 
-        <p>Usaremos tus datos para responder tu consulta. Consultá nuestra <Link to='/privacidad'>política de privacidad</Link>.</p>
+        <div className='contact-consent'>
+          <label>
+            <input
+              type='checkbox'
+              name='acepta_privacidad'
+              checked={values.acepta_privacidad}
+              onChange={update}
+              required
+              aria-invalid={Boolean(errors.acepta_privacidad)}
+              aria-describedby={errors.acepta_privacidad ? 'contact-privacy-error' : undefined}
+            />
+            <span>Leí y acepto la <Link to='/privacidad'>Política de Privacidad</Link>.</span>
+          </label>
+          {errors.acepta_privacidad && <p id='contact-privacy-error' className='contact-field-error'>{errors.acepta_privacidad}</p>}
+        </div>
         <button type='submit' className='contact-submit' disabled={submitting}>
           {submitting ? 'Enviando…' : 'Enviar consulta'}
         </button>

@@ -15,14 +15,18 @@ class RegistrationNotificationsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_registration_notifies_every_admin_but_not_students_and_skips_optional_email_when_unset()
+    public function test_registration_notifies_admins_and_sends_only_the_required_verification_email_when_optional_email_is_unset()
     {
         $firstAdmin = Yoguini::factory()->create(['perfil' => 'Admin']);
         $secondAdmin = Yoguini::factory()->create(['perfil' => 'Admin']);
         $existingStudent = Yoguini::factory()->create(['perfil' => 'user']);
         Notification::fake();
-        Http::fake();
         config(['mail.admin_notification_email' => '']);
+        config([
+            'services.resend.api_key' => 'test-resend-key',
+            'services.resend.from' => 'notificaciones@example.test',
+        ]);
+        Http::fake(['https://api.resend.com/emails' => Http::response(['id' => 'verification_test'], 200)]);
 
         $response = $this->postJson('/api/yoguinis', $this->registrationPayload())->assertCreated();
         $this->assertArrayNotHasKey('password', $response->json());
@@ -30,7 +34,11 @@ class RegistrationNotificationsTest extends TestCase
         Notification::assertSentTo($firstAdmin, RegistrationCreatedNotification::class);
         Notification::assertSentTo($secondAdmin, RegistrationCreatedNotification::class);
         Notification::assertNotSentTo($existingStudent, RegistrationCreatedNotification::class);
-        Http::assertNothingSent();
+        Http::assertSentCount(1);
+        Http::assertSent(function (Request $request) use ($response) {
+            return $request->data()['to'] === [$response->json('email')]
+                && $request->data()['subject'] === 'Verificá tu correo electrónico';
+        });
     }
 
     public function test_notification_failure_does_not_fail_registration()

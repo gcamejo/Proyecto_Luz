@@ -56,6 +56,7 @@ class ProductionSeederTest extends TestCase
         $this->seed(AdminInicialSeeder::class);
 
         $this->assertDatabaseCount('yoguinis', 1);
+        $this->assertNotNull($admin->fresh()->email_verified_at);
         $this->assertTrue(Hash::check('password-changed-after-creation', $admin->fresh()->password));
     }
 

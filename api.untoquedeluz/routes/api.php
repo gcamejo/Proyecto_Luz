@@ -5,9 +5,11 @@ use App\Http\Controllers\Api\ActividadEncuentroController;
 use App\Http\Controllers\Api\AdminNotificationController;
 use App\Http\Controllers\Api\BookingAdminController;
 use App\Http\Controllers\Api\BookingController;
+use App\Http\Controllers\Api\EmailVerificationController;
 use App\Http\Controllers\Api\LegalConsentController;
 use App\Http\Controllers\Api\PaymentAdminController;
 use App\Http\Controllers\Api\PaymentStudentController;
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\StandalonePaymentController;
 use App\Http\Controllers\Api\PublicYogaCyclesController;
 use App\Http\Controllers\Api\PublicContactController;
@@ -40,6 +42,14 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::post('/login', [YoguiniController::class, 'login'])->middleware('throttle:login');
+Route::post('/password/reset-code', [PasswordResetController::class, 'requestCode'])
+    ->middleware('throttle:password-reset-request');
+Route::post('/password/reset', [PasswordResetController::class, 'complete'])
+    ->middleware('throttle:password-reset-complete');
+Route::post('/email/verification-code', [EmailVerificationController::class, 'requestCode'])
+    ->middleware('throttle:email-verification-request');
+Route::post('/email/verify', [EmailVerificationController::class, 'verify'])
+    ->middleware('throttle:email-verification-verify');
 Route::post('/yoguinis', [YoguiniController::class, 'store'])->middleware('throttle:registration');
 Route::get('/public/yoga/cycles', [PublicYogaCyclesController::class, 'index'])->middleware('throttle:public-yoga-cycles');
 Route::get('/public/balance-fitboard/cycles', [PublicYogaCyclesController::class, 'balanceFitboard'])->middleware('throttle:public-yoga-cycles');

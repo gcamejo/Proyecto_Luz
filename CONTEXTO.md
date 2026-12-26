@@ -1,6 +1,6 @@
 # Guía vigente de producción — Un Toque de Luz
 
-Actualizada: 2026-12-22. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Los resultados históricos se identifican por fecha y no sustituyen las verificaciones de un nuevo despliegue.
+Actualizada: 2026-12-26. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Los resultados históricos se identifican por fecha y no sustituyen las verificaciones de un nuevo despliegue.
 
 ## Balance Fitboard y categorías de ciclos
 
@@ -64,7 +64,10 @@ Actualizada: 2026-12-22. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta 
 - Endurecimiento: `config/cache.php` define `serializable_classes=false` y `config/session.php` define `serialization=json`. La app no guarda objetos en caché ni en sesión.
 - Sanctum: emisión y expiración global a 30 días (`SANCTUM_TOKEN_TTL_MINUTES=43200`, `SANCTUM_EXPIRATION_MINUTES=43200`). Los tokens legacy con más de 30 días requieren nuevo login tras habilitar el límite global.
 - Resend: `RESEND_VERIFY_SSL=true` en producción; el código solo permite omitir verificación TLS cuando `APP_ENV=local`. Configurar API key/remitente únicamente en el `.env` privado.
-- Contacto: el formulario público `/contacto` envía consultas mediante Resend al correo `ADMIN_NOTIFICATION_EMAIL`. Para habilitarlo, configurar también `RESEND_API_KEY` y `RESEND_FROM_EMAIL` en el entorno privado. Limita a 5 solicitudes por minuto por IP y no guarda consultas en una tabla propia. Un fallo de conexión puede dejar incierto si el proveedor recibió el correo; revisar antes de reenviar. La política de privacidad sigue en borrador y requiere revisión antes de publicar.
+- Contacto: el formulario `/contacto` exige aceptar la Política de Privacidad y envía nombre, correo validado como `Reply-To`, rubro y mensaje por Resend a `CONTACT_RECIPIENT_EMAIL`. Configurar `RESEND_CONTACT_FROM_EMAIL` con una dirección del subdominio verificado en Resend y `RESEND_API_KEY`; los correos de verificación de cuenta, alta y recuperación usan `RESEND_FROM_EMAIL`, y `ADMIN_NOTIFICATION_EMAIL` continúa para avisos administrativos de registro. La API limita a 5 solicitudes por minuto por IP, rechaza el honeypot `company_website`, valida límites con `PublicContactRequest` y no envía respuesta automática ni guarda consultas en una tabla propia. Si Resend falla, responde con error; los logs no incluyen el mensaje ni el correo completo. Revisar antes de reenviar si el fallo de conexión deja incierto si el proveedor recibió el correo. La política sigue en borrador y requiere revisión antes de publicar.
+- Tests de contacto: `api.untoquedeluz/tests/Feature/PublicContactTest.php` cubre From/To/Reply-To, honeypot, consentimiento, límites, `429` y fallo de Resend sin filtrar datos; `React.js/un_toque_de_luz/tests/contacto.test.js` cubre la validación del formulario. Ejecutar `php artisan test` desde la API y `npm test` desde el frontend.
+- Recuperación de contraseña: `POST /api/password/reset-code` responde de forma genérica y envía un código de un solo uso al email registrado mediante Resend con `RESEND_FROM_EMAIL`; la tabla `password_reset_codes` guarda el hash asociado al ID de usuario, con vencimiento de 15 minutos y máximo cinco intentos. `POST /api/password/reset` valida el código y contraseña nueva, lo consume y revoca los tokens Sanctum existentes. Hay límite por IP y límite de tres solicitudes por hora y email. Probar con `php artisan test --filter=PasswordRecoveryTest` y `node --test tests/passwordRecovery.test.js`; el frontend se accede desde `/recuperar-contrasena`.
+- Verificación de email: cuentas nuevas públicas y creadas por administración quedan sin verificar hasta ingresar el código de 6 dígitos en `/verificar-email`; el login no emite token antes de la verificación. `POST /api/email/verification-code` permite reenvío con respuesta genérica; `POST /api/email/verify` verifica y consume el código. `email_verification_codes` guarda solo el hash, expira en 15 minutos y admite hasta cinco intentos; límites por IP y tres solicitudes por hora por email. Los mensajes usan `RESEND_FROM_EMAIL`. Al cambiar email desde perfil o administración, la cuenta debe verificar la nueva dirección y se revocan sus sesiones. La migración `2026_12_26_020000_add_email_verified_at_to_yoguinis` marca verificadas las cuentas existentes; `2026_12_26_030000_create_email_verification_codes_table` crea el almacenamiento de códigos. No usar `migrate:fresh` en bases existentes. Probar con `php artisan test --filter=EmailVerificationTest`.
 - Protección: límites probados para login, registro, cambio de contraseña, actividades públicas y ciclos públicos; cualquier exceso responde 429.
 
 ## Release sin SSH
@@ -88,18 +91,18 @@ Secuencia sugerida después de revisar el script:
 
 ## Privacidad, términos y consentimiento
 
-La fuente única del borrador está en `React.js/un_toque_de_luz/src/content/legalContent.js`: `borrador-2026-10-23-v1`, actualizado el `2026-10-23`. Las páginas públicas y el gate usan esa versión. No publicar como texto definitivo hasta resolver los marcadores y aprobar el contenido legalmente.
+La fuente única del borrador está en `React.js/un_toque_de_luz/src/content/legalContent.js`: `borrador-2026-12-26-v4`, actualizado el `2026-12-26`. Las páginas públicas y el gate usan esa versión. No publicar como texto definitivo hasta resolver los marcadores y aprobar el contenido legalmente.
 
 | Datos observados | Uso/riesgo relevante |
 |---|---|
-| Cuenta: nombre, apellido, domicilio, número, teléfono, fecha de nacimiento, email y hash de contraseña | La API actual autentica con `yoguinis`; la tabla legacy `users` conserva campos 2FA. No hay edad mínima aplicada. |
+| Cuenta: nombre, apellido, domicilio, número, teléfono, fecha de nacimiento, email y hash de contraseña | La API actual autentica con `yoguinis`; cuentas nuevas y emails modificados requieren verificación con código. La tabla legacy `users` conserva campos 2FA. No hay edad mínima aplicada. |
 | Inscripciones, horarios, reservas, asistencia/falta, cancelaciones y créditos | Historial operativo; vencimientos y cancelaciones se conservan. |
 | Cargos, descuentos, pagos y aplicaciones | `nota`, referencias y motivos de descuento/anulación son texto libre y podrían contener datos personales o de salud escritos accidentalmente. |
 | Notificaciones y tokens Sanctum | Notificaciones de registro incluyen nombre/email/fecha; tokens se guardan como hash. Resend envía avisos transaccionales configurados. |
 | Consentimiento y residuos legacy | `consentimientos` registra usuario, tipo, versión y fecha/hora, sin IP. `password_resets` y `failed_jobs` legacy contienen email/token y payload/excepción, respectivamente. |
 | Navegador e integraciones | Bearer token y datos de interfaz en `sessionStorage`; puede emitirse `XSRF-TOKEN` técnico. WhatsApp se abre por enlace. No se detectó analítica ni contenido remoto embebido. |
 
-No hay campos estructurados para salud, lesiones o aptitud física, pero el texto libre puede recibirlos. No hay flujo de recuperación de contraseña implementado en la API actual. La conservación no tiene purga automática general; los plazos legales y logs del hosting requieren confirmar con asesoría/proveedor. El borrado físico de una cuenta se rechaza cuando conserva reservas, inscripciones o consentimientos. Pagos/cargos se anulan y conservan; no se borran como historial.
+No hay campos estructurados para salud, lesiones o aptitud física, pero el texto libre puede recibirlos. La recuperación de contraseña y la verificación de email usan códigos de un solo uso enviados mediante Resend. La conservación no tiene purga automática general; los plazos legales y logs del hosting requieren confirmar con asesoría/proveedor. El borrado físico de una cuenta se rechaza cuando conserva reservas, inscripciones o consentimientos. Pagos/cargos se anulan y conservan; no se borran como historial.
 
 El registro requiere aceptar ambos documentos. Una versión nueva vuelve a bloquear las funciones autenticadas hasta aceptar los documentos pendientes; aceptación y timestamp quedan asociados por tipo y versión. Perfil ofrece exportación JSON de los datos de esa cuenta (perfil, inscripciones, reservas, créditos, consentimientos, cargos, pagos y aplicaciones), sin contraseña ni token. La solicitud de supresión crea una notificación interna para administración y **no borra datos automáticamente**. Administración también puede consultar el historial de consentimiento y recibir esa solicitud.
 
@@ -201,7 +204,7 @@ Restauración segura: primero importar a una base nueva, verificar que las tabla
 
 - [ ] HTTPS funciona en el dominio y subdominio; HTTP redirige a HTTPS y el certificado es válido.
 - [ ] El frontend carga y navega por rutas SPA al recargar; todas las imágenes de la clasificación, incluidos ambos logos de inicio y el logo compartido, responden en el dominio frontend y las imágenes de actividades responden desde `/storage/img/` en el dominio API.
-- [ ] Registrar un usuario desde un ciclo concreto; comprobar que “Volver” vuelve a Yoga y que login lleva al ciclo preseleccionado.
+- [ ] Registrar un usuario desde un ciclo concreto; verificar el email con el código recibido antes de iniciar sesión y comprobar que el login lleva al ciclo preseleccionado.
 - [ ] Login/logout y perfil; cambiar contraseña y confirmar correo de aviso sin exponer la clave.
 - [ ] Aceptar Privacidad/Términos, comprobar el bloqueo antes de aceptar y verificar historial/timestamp de cada versión.
 - [ ] Descargar el JSON de perfil y confirmar que solo contiene los datos de la cuenta autenticada, sin credenciales.

@@ -39,7 +39,7 @@ const BalanceFitboard = () => {
     <section id='clases-balance' className='balance-classes' aria-labelledby='balance-classes-title'>
       <header className='balance-section-heading'>
         <div><p className='balance-eyebrow'>01 / Encontrá tu espacio</p><h2 id='balance-classes-title'>Clases disponibles</h2></div>
-        <p>Elegí un ciclo o reservá una clase individual. Las clases publicadas corresponden a Balance Fitboard.</p>
+        <p>Elegí clases mensuales o reservá una clase individual. Las clases publicadas corresponden a Balance Fitboard.</p>
       </header>
       {isLoading && <p className='balance-message' role='status'>Cargando clases...</p>}
       {error && <p className='balance-message balance-error' role='alert'>No se pudieron cargar las clases. Intentá nuevamente más tarde.</p>}
@@ -48,10 +48,10 @@ const BalanceFitboard = () => {
         {cycles.map(cycle => {
           const flow = cycleRegistrationFlow(cycle.id, { tipo: 'balance_fitboard', returnPath: '/balance-fitboard' })
           return <article className='balance-cycle' key={cycle.id}>
-            <header><div><p className='balance-eyebrow'>Ciclo / Balance Fitboard</p><h3>{cycle.nombre}</h3></div><span className='balance-availability'>{cycle.hay_lugares ? 'Con lugares' : 'Sin lugares'}</span></header>
+            <header><div><p className='balance-eyebrow'>Clases mensuales / Balance Fitboard</p><h3>{cycle.nombre}</h3></div><span className='balance-availability'>{cycle.hay_lugares ? 'Con lugares' : 'Sin lugares'}</span></header>
             {cycle.descripcion && <p>{cycle.descripcion}</p>}
             <div className='balance-prices'>
-              <span>Ciclo: <strong>{formatMoney(cycle.precio)}</strong></span>
+              <span>Cuota mensual: <strong>{formatMoney(cycle.precio)}</strong>{cycle.proxima_cuota && ` · desde ${cycle.proxima_cuota.desde.split('-').reverse().join('/')}: ${formatMoney(cycle.proxima_cuota.precio)}`}</span>
               <span>Clase individual: <strong>{cycle.precio_clase_individual == null ? 'Sin configurar' : formatMoney(cycle.precio_clase_individual)}</strong></span>
             </div>
             <ul className='balance-class-list' aria-label={`Clases de ${cycle.nombre}`}>
@@ -60,7 +60,7 @@ const BalanceFitboard = () => {
                 <span>{clase.disponibles > 0 ? `${clase.disponibles} lugares` : 'Sin cupo'}</span>
               </li>)}
             </ul>
-            <Link className='balance-cycle-link' to={token ? flow.bookingPath : flow.registerPath}>{token ? 'Elegir clases o ciclo' : 'Registrarme para reservar'} <span aria-hidden='true'>→</span></Link>
+            <Link className='balance-cycle-link' to={token ? flow.bookingPath : flow.registerPath}>{token ? 'Elegir clases' : 'Registrarme para reservar'} <span aria-hidden='true'>→</span></Link>
           </article>
         })}
       </div>

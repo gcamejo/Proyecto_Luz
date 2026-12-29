@@ -78,7 +78,8 @@ class PublicYogaCyclesController extends Controller
                 ];
 
                 if ($tipo === Ciclo::TIPO_BALANCE_FITBOARD) {
-                    $data['precio'] = $cycle->precio;
+                    $data['precio'] = $cycle->cuotaActual();
+                    $data['proxima_cuota'] = $cycle->proximaCuota();
                     $data['precio_clase_individual'] = $cycle->precio_clase_individual;
                     $data['clases'] = $classes->map(function ($class) {
                         return [

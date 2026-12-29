@@ -58,7 +58,7 @@ const BookingStudent = () => {
     setNotice('')
     try {
       await axios.post(`api/booking/cycles/${cycleId}/enroll`, { horario_ids: scheduleIds })
-      setNotice(`Inscripción confirmada para ${cycle.nombre}.`)
+      setNotice(`Inscripción confirmada para ${cycle.nombre}. Tus cuotas mensuales figuran en Mis pagos.`)
       setSelectedSchedules(current => ({ ...current, [cycleId]: [] }))
       await refreshCycles()
     } catch (requestErrorValue) {
@@ -88,24 +88,24 @@ const BookingStudent = () => {
       <header className='booking-heading'>
         <p className='booking-eyebrow'>Práctica semanal</p>
         <h1 id='booking-title'>{requestedType === 'balance_fitboard' ? 'Reservá tus clases de Balance Fitboard' : requestedType === 'yoga' ? 'Reservá tus clases de Yoga' : 'Reservá tus clases'}</h1>
-        <p>Inscribite a un ciclo con días fijos o elegí clases individuales.</p>
+        <p>Inscribite a clases mensuales con días fijos o elegí clases individuales.</p>
       </header>
       {(error || loadError) && <p className='booking-message booking-message-error' role='alert'>{error || requestError(loadError)}</p>}
       {invalidType && <p className='booking-message booking-message-error' role='alert'>La categoría solicitada no es válida.</p>}
       {notice && <p className='booking-message booking-message-success' role='status'>{notice}</p>}
-      {loading ? <p className='booking-message' role='status'>Cargando ciclos disponibles...</p> : displayedCycles.length === 0 ? (
-        <div className='booking-empty'><h2>No hay ciclos abiertos</h2><p>Cuando haya nuevas fechas disponibles, aparecerán acá.</p></div>
+      {loading ? <p className='booking-message' role='status'>      Cargando clases disponibles...</p> : displayedCycles.length === 0 ? (
+              <div className='booking-empty'><h2>No hay clases mensuales abiertas</h2><p>Cuando haya nuevas fechas disponibles, aparecerán acá.</p></div>
       ) : (
         <>
         <nav className='booking-choice-nav' aria-label='Opciones de reserva'>
-          <a href='#booking-cycles-title'>Elegir un ciclo <span aria-hidden='true'>↓</span></a>
+          <a href='#booking-cycles-title'>Elegir clases mensuales <span aria-hidden='true'>↓</span></a>
           <a href='#booking-individual-title'>Elegir clases individuales <span aria-hidden='true'>↓</span></a>
         </nav>
         <section className='booking-offer-section' aria-labelledby='booking-cycles-title'>
           <div className='booking-section-heading'>
-            <div><p className='booking-eyebrow'>Días fijos</p><h2 id='booking-cycles-title'>Ciclos</h2></div>
+            <div><p className='booking-eyebrow'>Días fijos</p><h2             id='booking-cycles-title'>Clases mensuales</h2></div>
           </div>
-          <p className='booking-muted'>La inscripción reserva cada clase futura de los horarios elegidos.</p>
+                      <p className='booking-muted'>La inscripción reserva cada clase futura de los horarios elegidos y genera una cuota por mes. Si te inscribís después del día 15, la cuota de ese mes es la mitad.</p>
           <div className='booking-cycle-list'>
           {displayedCycles.map(cycle => {
             const isPreselected = String(cycle.id) === String(preselectedCycleId)
@@ -116,10 +116,10 @@ const BookingStudent = () => {
               <article className={`booking-cycle${isPreselected ? ' booking-cycle-preselected' : ''}`} key={cycle.id}>
                 <div className='booking-cycle-header'>
                   <div>
-                    <p className='booking-eyebrow'>{isPreselected ? 'Ciclo seleccionado' : 'Ciclo'}</p>
+                    <p className='booking-eyebrow'>{isPreselected ? 'Clases seleccionadas' : 'Clases mensuales'}</p>
                     <h3>{cycle.nombre}</h3>
                   </div>
-                  <div className='booking-price-block'><span>Precio del ciclo</span><p className='booking-price'>${Number(cycle.precio).toLocaleString('es-AR')}</p></div>
+                  <div className='booking-price-block'><span>Cuota mensual</span><p className='booking-price'>${Number(cycle.precio).toLocaleString('es-AR')}</p>{cycle.proxima_cuota && <small>Desde {cycle.proxima_cuota.desde.split('-').reverse().join('/')}: ${Number(cycle.proxima_cuota.precio).toLocaleString('es-AR')}</small>}</div>
                 </div>
                 {cycle.descripcion && <p className='booking-muted'>{cycle.descripcion}</p>}
                 <div className='booking-cycle-meta'>
@@ -129,7 +129,7 @@ const BookingStudent = () => {
                 <form className='booking-enroll-form' data-cycle-id={cycle.id} onSubmit={enroll}>
                   <fieldset className='booking-schedule-options'>
                     <legend>Horarios disponibles</legend>
-                    {schedules.length === 0 ? <p className='booking-muted'>Todavía no se generaron clases para este ciclo.</p> : schedules.map(({ horario, classes }) => {
+                    {schedules.length === 0 ? <p className='booking-muted'>Todavía no se generaron clases.</p> : schedules.map(({ horario, classes }) => {
                       const fullCount = classes.filter(clase => clase.disponibles <= 0).length
                       const scheduleId = horario.id
                       return (
@@ -157,7 +157,7 @@ const BookingStudent = () => {
                       Elegidos: {selected.length} de {cycle.clases_por_semana}
                     </p>
                     <button className='booking-button booking-button-primary' type='submit' disabled={!correctSelection || savingCycle === String(cycle.id) || schedules.length === 0}>
-                      {savingCycle === String(cycle.id) ? 'Reservando...' : 'Inscribirme al ciclo'}
+                      {savingCycle === String(cycle.id) ? 'Reservando...' : 'Inscribirme por mes'}
                     </button>
                   </div>
                 </form>
@@ -210,7 +210,7 @@ const BookingStudent = () => {
                         </li>
                       ))}
                     </ul>
-                  ) : <p className='booking-muted'>No hay clases futuras disponibles en este ciclo.</p>}
+                  ) : <p className='booking-muted'>No hay clases futuras disponibles.</p>}
                 </div>
               </article>
             ))}

@@ -80,7 +80,7 @@ const borrarActividad = async (e) =>{
                 <span>Eliminar</span>
               </button>
             </> : usesCycleBooking ? <Link className='actividades-action actividades-action-book' to='/comenzar-yoga'>
-              <span>Ver ciclos de Yoga</span>
+              <span>Ver clases mensuales de Yoga</span>
             </Link> : <WhatsAppLink
               className='actividades-action actividades-action-book'
               activityName={tit}

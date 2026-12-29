@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { getActividades } from '../store/Slice/actividades/actividades'
 import { Link } from 'react-router-dom'
 import { useSWRConfig } from 'swr'
-import {  BsPlusCircleFill } from 'react-icons/bs'
+import { BsFlower1, BsPlusCircleFill } from 'react-icons/bs'
 
 
 
@@ -49,12 +49,13 @@ const Actividades = ({admin}) => {
   return (
     <>
     <section className='actividades-page'>
-        <header className='actividades-header'>
+        <header className={`actividades-header${admin ? '' : ' actividades-header-public'}`}>
           <div>
-            <p className='actividades-eyebrow'>Un toque de luz</p>
-            <h1>Actividades</h1>
-            <p className='actividades-intro'>Encontrá una práctica para regalarte un momento de bienestar.</p>
+            <p className='actividades-eyebrow'>{admin ? 'Un toque de luz' : 'Un espacio para conectar con vos'}</p>
+            <h1>Terapias Holísticas</h1>
+            <p className='actividades-intro'>Descubrí nuestras propuestas y regalate un momento de bienestar.</p>
           </div>
+          {!admin && <BsFlower1 className='actividades-header-icon' aria-hidden='true' />}
           {admin && <Link className='actividades-create' to='/nuevaActividad'>
             <BsPlusCircleFill aria-hidden='true' />
             <span>Nueva actividad</span>
@@ -67,7 +68,7 @@ const Actividades = ({admin}) => {
           <div className='actividades-loading' role='status' aria-live='polite'>
             <div className='actividades-loading-label'>
               <span className='actividades-loading-indicator' aria-hidden='true' />
-              <span>Cargando actividades...</span>
+              <span>Cargando terapias holísticas...</span>
             </div>
             <div className='actividades-grid actividades-loading-grid' aria-hidden='true'>
               {Array.from({length: 3}, (_, index) => (
@@ -98,7 +99,7 @@ const Actividades = ({admin}) => {
               onDeleted={refreshAfterDelete}
             />
           ))}
-        </div> : <p className='actividades-empty'>Próximamente vas a encontrar nuevas actividades.</p>}
+        </div> : <p className='actividades-empty'>Próximamente vas a encontrar nuevas terapias holísticas.</p>}
         {admin && <ReservasActividadesAdmin />}
     </section>
     

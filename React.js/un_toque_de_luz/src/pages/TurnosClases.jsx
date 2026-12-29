@@ -56,15 +56,15 @@ const TurnosClases = () => {
 
       {error && <p className='booking-message booking-message-error' role='alert'>{requestError(error)}</p>}
       <div className='booking-class-filters'>
-        <label htmlFor='turnos-cycle-filter'>Ciclo
+        <label htmlFor='turnos-cycle-filter'>Clases mensuales
           <select id='turnos-cycle-filter' value={cycleId} onChange={event => setCycleId(event.target.value)}>
-            <option value=''>Todos los ciclos</option>
+            <option value=''>Todas</option>
             {cycles.map(cycle => <option value={cycle.id} key={cycle.id}>{cycle.nombre}</option>)}
           </select>
         </label>
       </div>
       {isLoading ? <p className='booking-message' role='status'>Cargando clases...</p> : classesWithStudents.length === 0 ? (
-        <p className='booking-empty'>{cycleId ? 'Este ciclo no tiene clases con alumnos reservados.' : 'No hay clases con alumnos reservados.'}</p>
+        <p className='booking-empty'>{cycleId ? 'No hay clases con alumnos reservados para esta selección.' : 'No hay clases con alumnos reservados.'}</p>
       ) : (
         <div className='booking-readonly-class-list'>
           {classesWithStudents.map(classItem => (

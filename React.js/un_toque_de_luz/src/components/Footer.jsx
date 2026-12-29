@@ -45,7 +45,7 @@ const Footer = () => {
           <nav className='site-footer-proposals' aria-label='Nuestras propuestas'>
             <Link to='/inicio-yoga'>Yoga y bienestar</Link>
             <Link to='/balance-fitboard'>Balance Fitboard</Link>
-            <Link to='/actividades'>Actividades</Link>
+            <Link to='/actividades'>Terapias Holísticas</Link>
             <Link to='/muebles-led'>Muebles LED para eventos</Link>
           </nav>
         </section>

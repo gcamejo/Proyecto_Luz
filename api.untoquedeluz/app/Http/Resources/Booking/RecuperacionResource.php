@@ -16,6 +16,7 @@ class RecuperacionResource extends JsonResource
             'reserva_destino_id' => $this->reserva_destino_id,
             'vence_en' => $this->vence_en->toDateString(),
             'estado' => $this->estado,
+            'motivo_bloqueo_pago' => $this->when(isset($this->motivo_bloqueo_pago), $this->motivo_bloqueo_pago),
             'reserva_origen' => $this->whenLoaded('reservaOrigen', function () {
                 return (new ReservaResource($this->reservaOrigen))->resolve();
             }),

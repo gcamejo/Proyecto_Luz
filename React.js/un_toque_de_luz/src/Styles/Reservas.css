@@ -537,6 +537,12 @@
   border-bottom: 1px solid #edf0e9;
 }
 
+.booking-cycle-form-open { flex-wrap: wrap; }
+.booking-cycle-form-open > form { flex: 1 0 100%; }
+.booking-admin-form .booking-notify-option { display: flex; align-items: center; }
+.booking-admin-form .booking-notify-option input { width: 18px; min-height: 18px; margin: 0; }
+.booking-extension-month { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
 .booking-admin-list-row > div:first-child,
 .booking-admin-class-main {
   display: grid;

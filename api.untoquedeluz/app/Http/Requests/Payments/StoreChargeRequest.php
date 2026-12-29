@@ -33,6 +33,7 @@ class StoreChargeRequest extends FormRequest
             'monto_original' => ['required', new MoneyAmount()],
             'vence_el' => ['nullable', 'date_format:Y-m-d'],
             'ciclo_id' => ['nullable', 'integer', 'exists:ciclos,id'],
+            'inscripcion_id' => ['nullable', 'integer', 'exists:inscripciones,id'],
         ];
     }
 }

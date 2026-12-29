@@ -1,0 +1,30 @@
+.terapias-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 3px;
+  color: #543c55;
+  background: #ede3ec;
+  font: 700 14px 'Trebuchet MS', sans-serif;
+  text-decoration: none;
+}
+
+.terapias-button:hover,
+.terapias-button:focus-visible {
+  color: #422b44;
+  background: #dbc9da;
+}
+
+.terapias-button:focus-visible {
+  outline: 2px solid #795d79;
+  outline-offset: 3px;
+}
+
+.terapias-button svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}

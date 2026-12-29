@@ -10,7 +10,7 @@ test('generated classes show their cycle type and name, including archived cycle
     server.config.env.VITE_API_URL = 'https://example.test/'
     const { default: BookingAdmin } = await server.ssrLoadModule('/src/pages/BookingAdmin.jsx')
     const { SWRConfig, unstable_serialize } = await server.ssrLoadModule('swr')
-    const cycle = { id: 1, nombre: 'Mañana', tipo: 'yoga', fecha_inicio: '2026-10-01', fecha_fin: '2026-10-31', clases_por_semana: 1, precio: '10000', horarios: [] }
+    const cycle = { id: 1, nombre: 'Mañana', tipo: 'yoga', fecha_inicio: '2026-10-01', fecha_fin: '2026-10-31', clases_por_semana: 1, precio: '10000', clases_count: 1, horarios: [{ id: 1, dia_semana: 1, hora_inicio: '10:00:00', pivot: { hora_inicio: '11:30:00' } }] }
     const classItem = { id: 1, fecha: '2026-10-15', hora_inicio: '10:00:00', duracion_min: 60, cupo: 5, ocupados: 0, estado: 'programada', reservas: [] }
     const classes = [
       { ...classItem, ciclo: { nombre: cycle.nombre, tipo: cycle.tipo } },
@@ -28,6 +28,9 @@ test('generated classes show their cycle type and name, including archived cycle
     assert.match(html, /Yoga · Mañana · 60 min/)
     assert.match(html, /Balance Fitboard · Ciclo archivado · 60 min/)
     assert.match(html, /<option value="1">Yoga · Mañana<\/option>/)
+    assert.match(html, /Lunes 11:30/)
+    assert.match(html, /<button[^>]*>Cambiar horario<\/button>/)
+    assert.match(html, /<button[^>]*>Ampliar período<\/button>/)
   } finally {
     await server.close()
   }

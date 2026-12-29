@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Booking\Admin\ClassIndexRequest;
+use App\Http\Requests\Booking\Admin\ChangeCycleFeeRequest;
+use App\Http\Requests\Booking\Admin\ChangeCycleScheduleTimeRequest;
 use App\Http\Requests\Booking\Admin\CycleRequest;
+use App\Http\Requests\Booking\Admin\ExtendCycleRequest;
 use App\Http\Requests\Booking\Admin\MarkAttendanceRequest;
 use App\Http\Requests\Booking\Admin\ScheduleRequest;
 use App\Http\Requests\Booking\Admin\StoreHolidayRequest;
@@ -16,6 +19,7 @@ use App\Models\Ciclo;
 use App\Models\Feriado;
 use App\Models\Horario;
 use App\Models\Reserva;
+use App\Services\CargoService;
 use App\Services\CicloService;
 use App\Services\ReservaService;
 use Carbon\Carbon;
@@ -83,6 +87,23 @@ class BookingAdminController extends Controller
     public function generateClasses(Ciclo $ciclo, CicloService $ciclos)
     {
         return response()->json($ciclos->generateClasses($ciclo));
+    }
+
+    public function changeCycleScheduleTime(ChangeCycleScheduleTimeRequest $request, Ciclo $ciclo, Horario $horario, CicloService $ciclos)
+    {
+        $validated = $request->validated();
+        return response()->json($ciclos->changeScheduleTime($ciclo, $horario, $validated['hora_inicio'], $validated['avisar']));
+    }
+
+    public function changeCycleFee(ChangeCycleFeeRequest $request, Ciclo $ciclo, CargoService $cargos)
+    {
+        $validated = $request->validated();
+        return response()->json($cargos->changeMonthlyFee($ciclo, $validated['desde'], (string) $validated['precio']));
+    }
+
+    public function extendCycle(ExtendCycleRequest $request, Ciclo $ciclo, CicloService $ciclos)
+    {
+        return response()->json($ciclos->extend($ciclo, $request->validated()['fecha_fin']));
     }
 
     public function classes(ClassIndexRequest $request)

@@ -36,7 +36,7 @@ export default function ReservasActividadesAdmin() {
   }
 
   return <section className='actividad-admin-section actividad-reservas-admin' aria-labelledby='reservas-actividades-title'>
-    <h2 id='reservas-actividades-title'>Reservas de actividades</h2>
+    <h2 id='reservas-actividades-title'>Reservas de terapias holísticas</h2>
     {error && <p className='actividad-form-error' role='alert'>{error}</p>}
     {notice && <p role='status'>{notice}</p>}
     {isLoading && <p role='status'>Cargando reservas...</p>}
@@ -44,7 +44,7 @@ export default function ReservasActividadesAdmin() {
     {!loadError && data && data.length > 0 && <div className='actividad-form-field'>
       <label htmlFor='reservas-filtro-actividad'>Filtrar por actividad</label>
       <select id='reservas-filtro-actividad' value={actividadId} onChange={event => setActividadId(event.target.value)}>
-        <option value=''>Todas las actividades</option>
+        <option value=''>Todas las terapias holísticas</option>
         {actividades.map(actividad => <option key={actividad.id} value={String(actividad.id)}>{actividad.titulo || 'Actividad'} (#{actividad.id})</option>)}
       </select>
     </div>}
@@ -59,6 +59,6 @@ export default function ReservasActividadesAdmin() {
           {reserva.estado !== 'cancelada' && <button type='button' className='actividad-form-cancel' disabled={saving} onClick={() => changeState(reserva, 'cancelada')}>Cancelar</button>}
         </div></td>
       </tr>)}</tbody>
-    </table></div> : <p>{data.length ? 'No hay reservas para esta actividad.' : 'No hay reservas de actividades.'}</p>)}
+    </table></div> : <p>{data.length ? 'No hay reservas para esta actividad.' : 'No hay reservas de terapias holísticas.'}</p>)}
   </section>
 }

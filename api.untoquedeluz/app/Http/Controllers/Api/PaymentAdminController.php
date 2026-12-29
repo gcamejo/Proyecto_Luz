@@ -14,6 +14,7 @@ use App\Http\Resources\Payments\PagoAplicacionResource;
 use App\Http\Resources\Payments\PagoResource;
 use App\Models\Cargo;
 use App\Models\Ciclo;
+use App\Models\Inscripcion;
 use App\Models\Pago;
 use App\Models\PagoAplicacion;
 use App\Models\Yoguini;
@@ -38,7 +39,15 @@ class PaymentAdminController extends Controller
 
     public function summary(ChargeIndexRequest $request, ResumenMensualService $summary)
     {
-        return response()->json($summary->monthly($this->period($request->input('periodo'))));
+        $months = Cargo::where('estado', '!=', Cargo::ANULADO)
+            ->selectRaw('periodo, count(*) as cantidad')
+            ->groupBy('periodo')->orderBy('periodo')->get()
+            ->map(function ($row) {
+                return ['periodo' => $row->periodo->format('Y-m'), 'cantidad' => (int) $row->cantidad];
+            });
+
+        return response()->json($summary->monthly($this->period($request->input('periodo')))
+            + ['meses_con_cargos' => $months]);
     }
 
     public function student(Yoguini $yoguini, ResumenMensualService $summary)
@@ -56,6 +65,16 @@ class PaymentAdminController extends Controller
             'pagos' => PagoResource::collection($account['payments'])->resolve(),
             'saldo_por_mes' => $account['monthly'],
             'saldo_a_favor' => $account['credit'],
+            'inscripciones' => Inscripcion::where('user_id', $yoguini->id)->with(['ciclo', 'clase'])
+                ->orderByDesc('id')->get()->map(function ($enrollment) {
+                    return [
+                        'id' => $enrollment->id,
+                        'ciclo' => $enrollment->ciclo->nombre,
+                        'tipo' => $enrollment->tipo,
+                        'estado' => $enrollment->estado,
+                        'fecha_clase' => $enrollment->clase ? $enrollment->clase->fecha->toDateString() : null,
+                    ];
+                }),
         ]);
     }
 

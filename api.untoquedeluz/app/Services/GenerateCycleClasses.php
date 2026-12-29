@@ -12,9 +12,9 @@ use Illuminate\Validation\ValidationException;
 
 class GenerateCycleClasses
 {
-    public function generate(Ciclo $ciclo)
+    public function generate(Ciclo $ciclo, ?Carbon $from = null)
     {
-        return DB::transaction(function () use ($ciclo) {
+        return DB::transaction(function () use ($ciclo, $from) {
             $ciclo = Ciclo::whereKey($ciclo->id)->lockForUpdate()->firstOrFail();
             if ($ciclo->fecha_inicio->gt($ciclo->fecha_fin)) {
                 throw ValidationException::withMessages([
@@ -24,6 +24,9 @@ class GenerateCycleClasses
 
             $timezone = config('app.timezone');
             $start = Carbon::parse($ciclo->fecha_inicio->toDateString(), $timezone)->startOfDay();
+            if ($from && $from->gt($start)) {
+                $start = $from->copy()->startOfDay();
+            }
             $end = Carbon::parse($ciclo->fecha_fin->toDateString(), $timezone)->startOfDay();
             $holidays = Feriado::whereBetween('fecha', [$start->toDateString(), $end->toDateString()])
                 ->pluck('fecha')
@@ -48,7 +51,9 @@ class GenerateCycleClasses
                     'horario_ids' => ['All selected schedules must be active before generating classes.'],
                 ]);
             }
+            $overrides = $ciclo->horarios()->pluck('ciclo_horarios.hora_inicio', 'horarios.id');
             $schedules = $schedules->groupBy('dia_semana');
+            $now = Carbon::now($timezone);
             $created = 0;
             $skipped = 0;
 
@@ -70,6 +75,12 @@ class GenerateCycleClasses
                         continue;
                     }
 
+                    $time = $overrides[$schedule->id] ?? $schedule->hora_inicio;
+                    if ($ciclo->fecha_fin_original && $dateString > $ciclo->fecha_fin_original->toDateString()
+                        && Carbon::parse($dateString.' '.$time, $timezone)->lte($now)) {
+                        continue;
+                    }
+
                     $activeConflict = Clase::where('horario_id', $schedule->id)
                         ->whereDate('fecha', $dateString)
                         ->where('estado', '!=', 'cancelada')
@@ -86,7 +97,7 @@ class GenerateCycleClasses
                         'ciclo_id' => $ciclo->id,
                         'horario_id' => $schedule->id,
                         'fecha' => $dateString,
-                        'hora_inicio' => $schedule->hora_inicio,
+                        'hora_inicio' => $time,
                         'duracion_min' => $schedule->duracion_min,
                         'nivel' => $schedule->nivel,
                         'profesor' => $schedule->profesor,

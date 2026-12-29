@@ -1,12 +1,14 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
+import { BsFlower1 } from 'react-icons/bs'
 import useSWR from 'swr'
 import fetcher from '../api/fetcher'
 import WhatsAppLink from '../components/WhatsAppLink'
 import { yogaPageContent as content } from '../content/yogaPageContent'
 import { cycleRegistrationFlow } from '../utils/cycleRegistrationFlow'
 import '../Styles/YogaProgram.css'
+import '../Styles/TerapiasButton.css'
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long' })
 const formatDate = value => dateFormatter.format(new Date(`${value}T12:00:00`))
@@ -138,14 +140,14 @@ const YogaProgram = () => {
             <div><h3>Cuencoterapia</h3><p>Dejá que el sonido acompañe un descanso profundo y reparador.</p></div>
           </article>
         </div>
-        <Link className="yoga-program-back-inline yoga-practicas-link" to="/actividades">Ver todas las actividades <span aria-hidden="true">→</span></Link>
+        <Link className="terapias-button yoga-practicas-link" to="/actividades"><BsFlower1 aria-hidden="true" />Ver terapias holísticas <span aria-hidden="true">→</span></Link>
       </section>
 
       <section className="yoga-program-close">
         <Link className="yoga-program-button yoga-program-button-primary" to={actionTarget}>
           {token ? content.primaryActionBooking : content.primaryActionRegister}
         </Link>
-        <Link className="yoga-program-back-inline" to="/actividades">Elegí una actividad</Link>
+        <Link className="terapias-button" to="/actividades"><BsFlower1 aria-hidden="true" />Explorá las terapias holísticas</Link>
         {!token && <Link className="yoga-program-back-inline" to="/login">Ingresá a tu cuenta</Link>}
         <Link className="yoga-program-back-inline" to="/">{content.backHome}</Link>
       </section>

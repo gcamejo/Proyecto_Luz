@@ -40,6 +40,7 @@ class ReservaService
     public function cancelEnrollment(Yoguini $yoguini, Inscripcion $inscripcion)
     {
         return DB::transaction(function () use ($yoguini, $inscripcion) {
+            Yoguini::whereKey($yoguini->id)->lockForUpdate()->firstOrFail();
             $inscripcion = Inscripcion::whereKey($inscripcion->id)->lockForUpdate()->firstOrFail();
             if ((int) $inscripcion->user_id !== (int) $yoguini->id) {
                 $this->fail('inscripcion', 'This enrollment does not belong to the authenticated user.', 403);
@@ -76,14 +77,17 @@ class ReservaService
             $creditsReturned = 0;
             $withoutCredit = 0;
             $creditsByExpiry = [];
+            $voidedMonths = app(CargoService::class)->voidFutureForEnrollment($inscripcion, $yoguini);
 
             foreach ($reservations as $reservation) {
+                $class = $classesById->get($reservation->clase_id);
                 $result = $this->cancelLockedReservation(
                     $yoguini,
                     $reservation,
-                    $classesById->get($reservation->clase_id),
+                    $class,
                     $now,
-                    $noticeHours
+                    $noticeHours,
+                    !in_array($class->fecha->format('Y-m'), $voidedMonths, true)
                 );
                 $creditsGenerated += $result['credit_generated'] ? 1 : 0;
                 $creditsReturned += $result['credit_returned'] ? 1 : 0;
@@ -112,12 +116,13 @@ class ReservaService
                 'creditos_generados' => $creditsGenerated,
                 'creditos_devueltos' => $creditsReturned,
                 'reservas_sin_credito' => $withoutCredit,
+                'cuotas_anuladas' => count($voidedMonths),
                 'creditos_por_mes' => array_values($creditsByExpiry),
             ];
         });
     }
 
-    private function cancelLockedReservation(Yoguini $yoguini, Reserva $reservation, Clase $class, Carbon $now, $noticeHours)
+    private function cancelLockedReservation(Yoguini $yoguini, Reserva $reservation, Clase $class, Carbon $now, $noticeHours, $grantCredit = true)
     {
         $withNotice = $this->classStart($class)->greaterThanOrEqualTo($now->copy()->addHours($noticeHours));
         $reservation->estado = $withNotice ? 'cancelada_con_aviso' : 'cancelada';
@@ -137,7 +142,7 @@ class ReservaService
                 $creditReturned = true;
                 $creditExpiry = $credit->vence_en->toDateString();
             }
-        } elseif ($withNotice) {
+        } elseif ($withNotice && $grantCredit) {
             $expiresAt = $this->classStart($class)->endOfMonth()->toDateString();
             $credit = Recuperacion::firstOrCreate(
                 ['reserva_origen_id' => $reservation->id],

@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
+import { BsFlower1 } from 'react-icons/bs'
 import '../Styles/YogaInicio.css'
+import '../Styles/TerapiasButton.css'
 
 const practicas = [
   { title: 'Yoga', image: '/imagenes-sitio/yoga/principal.jpg', description: 'Encuentra el equilibrio perfecto entre cuerpo, mente y espíritu.' },
@@ -46,13 +48,13 @@ const YogaInicio = () => {
             </article>
           ))}
         </div>
-        <Link className="yoga-inicio-more" to="/actividades">Ver todas las actividades <span aria-hidden="true">→</span></Link>
+        <Link className="terapias-button yoga-inicio-more" to="/actividades"><BsFlower1 aria-hidden="true" />Ver terapias holísticas <span aria-hidden="true">→</span></Link>
       </section>
 
       <section className="yoga-inicio-close">
         <p className="yoga-inicio-eyebrow">Tu próximo paso</p>
         <h2>Hacé lugar para sentirte mejor.</h2>
-        <Link className="yoga-inicio-button" to="/actividades">Elegí una actividad</Link>
+        <Link className="terapias-button" to="/actividades"><BsFlower1 aria-hidden="true" />Explorá las terapias holísticas</Link>
         <p>{token ? <Link to="/perfil">Ir a mi cuenta</Link> : <>¿Ya sos parte? <Link to="/login">Ingresá a tu cuenta</Link></>}</p>
       </section>
     </div>

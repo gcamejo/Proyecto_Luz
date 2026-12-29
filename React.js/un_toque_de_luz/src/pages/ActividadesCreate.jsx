@@ -49,7 +49,7 @@ const ActividadesCreate = () => {
       <header className='actividad-form-header'>
         <p className='actividad-form-eyebrow'>Administración</p>
         <h1>Nueva actividad</h1>
-        <p>Completá la información para publicarla en actividades.</p>
+        <p>Completá la información para publicarla en terapias holísticas.</p>
       </header>
 
       <form className='actividad-form' onSubmit={handleSubmit}>

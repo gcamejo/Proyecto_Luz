@@ -21,16 +21,16 @@ export const seoContent = {
       description: 'Encontrá un espacio para respirar y conectar con vos a través de yoga, constelaciones y cuencoterapia.',
     },
     '/comenzar-yoga': {
-      title: 'Comenzar yoga: ciclos de clases y horarios | Un toque de Luz',
-      description: 'Empezá yoga en grupo y descubrí propuestas de bienestar como constelaciones y cuencos. Consultá ciclos y horarios.',
+      title: 'Comenzar yoga: clases mensuales y horarios | Un toque de Luz',
+      description: 'Empezá yoga en grupo y descubrí propuestas de bienestar como constelaciones y cuencos. Consultá clases y horarios.',
     },
     '/yoga': {
       canonicalPath: '/comenzar-yoga',
-      title: 'Comenzar yoga: ciclos de clases y horarios | Un toque de Luz',
-      description: 'Empezá yoga en grupo y descubrí propuestas de bienestar como constelaciones y cuencos. Consultá ciclos y horarios.',
+      title: 'Comenzar yoga: clases mensuales y horarios | Un toque de Luz',
+      description: 'Empezá yoga en grupo y descubrí propuestas de bienestar como constelaciones y cuencos. Consultá clases y horarios.',
     },
     '/actividades': {
-      title: 'Actividades: yoga, constelaciones, cuencos y respiraciones | Un toque de Luz',
+      title: 'Terapias Holísticas: constelaciones y cuencos | Un toque de Luz',
       description: 'Descubrí yoga, constelaciones, cuencoterapia con cuencos y respiraciones conscientes. Consultá horarios y pedí tu turno.',
     },
     '/contacto': {

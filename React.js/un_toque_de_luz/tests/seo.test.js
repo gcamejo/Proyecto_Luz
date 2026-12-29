@@ -53,6 +53,13 @@ test('Balance Fitboard has its own indexable page', () => {
   assert.match(readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8'), /\/balance-fitboard<\/loc>/)
 })
 
+test('holistic therapies retain their existing canonical URL and updated title', () => {
+  const therapies = resolveSeo('/actividades', origin)
+  assert.equal(therapies.canonical, 'https://example.test/actividades')
+  assert.equal(therapies.robots, 'index, follow')
+  assert.match(therapies.title, /Terapias Holísticas/)
+})
+
 test('private and unknown routes are not indexed', () => {
   assert.equal(resolveSeo('/adminReservas', origin).robots, 'noindex, nofollow')
   assert.equal(resolveSeo('/login', origin).robots, 'noindex, nofollow')

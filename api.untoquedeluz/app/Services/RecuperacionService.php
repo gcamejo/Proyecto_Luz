@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Clase;
+use App\Models\Cargo;
 use App\Models\Recuperacion;
 use App\Models\Reserva;
 use App\Models\Yoguini;
@@ -15,6 +16,7 @@ class RecuperacionService
     public function recover(Yoguini $yoguini, Recuperacion $credit, Clase $class)
     {
         return DB::transaction(function () use ($yoguini, $credit, $class) {
+            Yoguini::whereKey($yoguini->id)->lockForUpdate()->firstOrFail();
             $class = Clase::whereKey($class->id)->lockForUpdate()->firstOrFail();
             $credit = Recuperacion::whereKey($credit->id)->lockForUpdate()->firstOrFail();
             $today = $this->today();
@@ -34,6 +36,9 @@ class RecuperacionService
             }
             if (!$classDate->gte($expiry->copy()->startOfMonth()) || !$classDate->lte($expiry)) {
                 $this->fail('clase_id', 'The destination class must be within the credit expiry month.');
+            }
+            if ($reason = $this->paymentBlockReason($credit, true)) {
+                $this->fail('pago', $reason);
             }
 
             $reserved = Reserva::where('clase_id', $class->id)
@@ -59,6 +64,32 @@ class RecuperacionService
 
             return $reservation->load(['clase', 'inscripcion.ciclo']);
         });
+    }
+
+    public function paymentBlockReason(Recuperacion $credit, bool $lock = false): ?string
+    {
+        $period = $credit->reservaOrigen->clase->fecha->copy()->startOfMonth()->toDateString();
+        $query = Cargo::where('user_id', $credit->user_id)
+            ->where('inscripcion_id', $credit->inscripcion_id)
+            ->whereDate('periodo', $period);
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+        $charge = $query->first();
+        if (!$charge || $charge->estado !== Cargo::PAGADO || $charge->finalCents() <= 0
+            || $charge->appliedCents() < $charge->finalCents()) {
+            return 'Para recuperar, el pago del mes de la clase de origen debe estar registrado en su totalidad. Las clases gratuitas o totalmente bonificadas no habilitan recuperaciones.';
+        }
+
+        $debt = Cargo::where('user_id', $credit->user_id)
+            ->whereDate('periodo', '<', $period)
+            ->whereIn('estado', [Cargo::PENDIENTE, Cargo::PARCIAL])
+            ->where('monto_final', '>', 0);
+        if ($lock) {
+            $debt->lockForUpdate();
+        }
+
+        return $debt->first() ? 'Para recuperar no tenés que adeudar pagos de meses anteriores.' : null;
     }
 
     private function classStart(Clase $class)

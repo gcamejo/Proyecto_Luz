@@ -25,7 +25,7 @@ class CargoResource extends JsonResource
             'inscripcion_id' => $this->inscripcion_id,
             'ciclo_id' => $this->ciclo_id,
             'ciclo' => $this->whenLoaded('ciclo', function () {
-                return $this->ciclo ? ['id' => $this->ciclo->id, 'nombre' => $this->ciclo->nombre] : null;
+                return $this->ciclo ? ['id' => $this->ciclo->id, 'nombre' => $this->ciclo->nombre, 'tipo' => $this->ciclo->tipo] : null;
             }),
             'periodo' => $this->periodo->toDateString(),
             'concepto' => $this->concepto,

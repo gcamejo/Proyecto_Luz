@@ -6,6 +6,7 @@ use App\Models\Yoguini;
 use Carbon\Carbon;
 use Database\Seeders\AdminInicialSeeder;
 use Database\Seeders\ConfiguracionSeeder;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\FeriadosArgentinaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -15,6 +16,28 @@ use Tests\TestCase;
 class ProductionSeederTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_main_seeder_creates_the_verified_initial_admin_and_does_not_reset_its_password(): void
+    {
+        config([
+            'initial_admin.email' => 'seed-admin@example.test',
+            'initial_admin.password' => 'secure-initial-password',
+        ]);
+
+        $this->seed(DatabaseSeeder::class);
+        $admin = Yoguini::where('email', 'seed-admin@example.test')->firstOrFail();
+
+        $this->assertSame('Admin', $admin->perfil);
+        $this->assertNotNull($admin->email_verified_at);
+        $this->assertTrue(Hash::check('secure-initial-password', $admin->password));
+        $admin->password = Hash::make('password-changed-after-creation');
+        $admin->save();
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertDatabaseCount('yoguinis', 1);
+        $this->assertTrue(Hash::check('password-changed-after-creation', $admin->fresh()->password));
+    }
 
     public function test_holiday_seeder_is_idempotent_for_current_and_following_year(): void
     {

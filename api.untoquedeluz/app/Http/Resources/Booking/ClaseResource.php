@@ -32,7 +32,7 @@ class ClaseResource extends JsonResource
                 return [
                     'id' => $this->horario->id,
                     'dia_semana' => $this->horario->dia_semana,
-                    'hora_inicio' => $this->horario->hora_inicio,
+                    'hora_inicio' => $this->hora_inicio,
                     'duracion_min' => $this->horario->duracion_min,
                     'nivel' => $this->horario->nivel,
                     'profesor' => $this->horario->profesor,

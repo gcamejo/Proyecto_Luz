@@ -67,11 +67,11 @@ const PaymentForm = ({ onSubmit, onClose }) => {
         <div className='payment-field'>
           <label>Actividad
             <select value={actividadId} onChange={event => { setActividadId(event.target.value); setReservaId('') }} disabled={!actividades}>
-              <option value=''>{actividades ? 'Elegí una actividad' : 'Cargando actividades...'}</option>
+              <option value=''>{actividades ? 'Elegí una actividad' : 'Cargando terapias holísticas...'}</option>
               {(actividades || []).map(actividad => <option key={actividad.id} value={actividad.id}>{actividad.titulo || `Actividad #${actividad.id}`}</option>)}
             </select>
           </label>
-          {actividadesError && <p role='alert'>No se pudieron cargar las actividades: {requestError(actividadesError)}</p>}
+          {actividadesError && <p role='alert'>No se pudieron cargar las terapias holísticas: {requestError(actividadesError)}</p>}
         </div>
         {actividadId && <div className='payment-field'>
           <label>Reserva vinculada (opcional)

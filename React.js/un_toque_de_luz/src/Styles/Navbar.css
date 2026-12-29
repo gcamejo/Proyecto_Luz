@@ -89,6 +89,30 @@
     object-fit: contain;
 }
 
+.site-navbar .nav-link.site-nav-terapias {
+    gap: 8px;
+    color: #543c55;
+    background: #ede3ec;
+}
+
+.site-navbar .nav-link.site-nav-terapias:hover,
+.site-navbar .nav-link.site-nav-terapias:focus-visible,
+.site-navbar .nav-link.site-nav-terapias.active {
+    color: #422b44;
+    background: #dbc9da;
+}
+
+.site-navbar .nav-link.site-nav-terapias:focus-visible {
+    outline: 2px solid #795d79;
+    outline-offset: 2px;
+}
+
+.site-nav-terapias svg {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+}
+
 .site-navbar .nav-link.site-nav-balance { display: flex; background: #e2dacf; }
 .site-navbar .nav-link.site-nav-balance:hover,
 .site-navbar .nav-link.site-nav-balance:focus-visible,

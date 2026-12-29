@@ -18,7 +18,7 @@ test('home renders whole-card links to the three proposals', async () => {
     const links = [...html.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map(match => match[0])
     assert.equal(links.length, 3)
     assert.match(links[0], /class="inicio-propuesta inicio-propuesta-bienestar"[^>]*href="\/inicio-yoga"/)
-    assert.match(links[0], /<h2 id="inicio-yoga">Yoga<\/h2>/)
+    assert.match(links[0], /<h2 id="inicio-yoga">Yoga &amp; Espacio Holistico<\/h2>/)
     assert.match(links[0], /<img class="inicio-propuesta-logo" src="\/imagenes-sitio\/yoga\/logo_yoga\.png" alt=""/)
     assert.match(links[1], /class="inicio-propuesta inicio-propuesta-balance"[^>]*href="\/balance-fitboard"/)
     assert.match(links[1], /<h2 id="inicio-balance">Balance Fitboard<\/h2>/)
@@ -40,6 +40,31 @@ test('home renders whole-card links to the three proposals', async () => {
   }
 })
 
+test('holistic therapies are accessible from the menu and identified on their existing page', async () => {
+  const server = await createServer({ configFile: false, envFile: false, server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+  try {
+    server.config.env.VITE_API_URL = 'https://example.test/'
+    const { default: Navbar } = await server.ssrLoadModule('/src/components/Navbar.jsx')
+    const { default: Actividades } = await server.ssrLoadModule('/src/pages/Actividades.jsx')
+    const store = createStore(() => ({
+      usuarioLogueado: { usuarioLogueado: null },
+      actividades: { actividades: [], isLoading: false, error: null },
+    }))
+    const render = element => renderToStaticMarkup(
+      React.createElement(Provider, { store },
+        React.createElement(StaticRouter, { location: '/actividades' }, element))
+    )
+    const nav = render(React.createElement(Navbar))
+    assert.match(nav, /<a[^>]*class="nav-link site-nav-terapias active"[^>]*href="\/actividades"[^>]*>[\s\S]*?Terapias Holísticas<\/a>/)
+    const page = render(React.createElement(Actividades, { admin: false }))
+    assert.match(page, /<h1>Terapias Holísticas<\/h1>/)
+    assert.match(page, /Próximamente vas a encontrar nuevas terapias holísticas/)
+    assert.match(read('src/components/Footer.jsx'), /to='\/actividades'>Terapias Holísticas<\/Link>/)
+  } finally {
+    await server.close()
+  }
+})
+
 test('yoga landing presents the original practices and links to the program, activities and account', async () => {
   const server = await createServer({ configFile: false, envFile: false, server: { middlewareMode: true, hmr: false }, appType: 'custom' })
   try {
@@ -51,8 +76,11 @@ test('yoga landing presents the original practices and links to the program, act
     const html = render(null)
     for (const text of ['Prácticas para sentirte bien', 'Yoga', 'Constelaciones', 'Sonido y pausa', 'Cuencoterapia']) assert.ok(html.includes(text), text)
     for (const path of ['/comenzar-yoga', '/actividades', '/login']) assert.ok(html.includes(`href="${path}"`), path)
+    const therapyLinks = [...html.matchAll(/<a class="terapias-button[^"]*" href="\/actividades">([\s\S]*?)<\/a>/g)]
+    assert.equal(therapyLinks.length, 2)
+    for (const [, contents] of therapyLinks) assert.match(contents, /<svg[^>]*aria-hidden="true"/)
     assert.match(html, /src="\/imagenes-sitio\/yoga\/principal\.jpg"/)
-    assert.doesNotMatch(html, /Ciclos vigentes|Registrarme para reservar/)
+    assert.doesNotMatch(html, /Clases mensuales vigentes|Registrarme para reservar/)
     assert.match(render('token'), /href="\/perfil"/)
     const css = read('src/Styles/YogaInicio.css')
     assert.match(css, /url\('\/imagenes-sitio\/yoga\/principal\.jpg'\)/)
@@ -75,10 +103,13 @@ test('yoga retains the other practices and account and activity routes', async (
         React.createElement(StaticRouter, { location: '/comenzar-yoga' }, React.createElement(YogaProgram)))
     )
     for (const text of ['Constelaciones', 'Sonido y pausa', 'Cuencoterapia']) assert.ok(html.includes(text), text)
-    assert.match(html, /Ciclos vigentes/)
+    assert.match(html, /Clases mensuales vigentes/)
     assert.match(html, /Registrarme para reservar/)
     assert.doesNotMatch(html, /Prácticas para sentirte bien/)
     for (const path of ['/actividades', '/login', '/cargarFicha?redirect=%2FreservarCiclo']) assert.ok(html.includes(`href="${path}"`), path)
+    const therapyLinks = [...html.matchAll(/<a class="terapias-button[^"]*" href="\/actividades">([\s\S]*?)<\/a>/g)]
+    assert.equal(therapyLinks.length, 2)
+    for (const [, contents] of therapyLinks) assert.match(contents, /<svg[^>]*aria-hidden="true"/)
     assert.doesNotMatch(html, /Muebles LED/i)
     assert.match(read('src/Styles/YogaProgram.css'), /url\('\/imagenes-sitio\/yoga\/principal\.jpg'\)/)
   } finally {

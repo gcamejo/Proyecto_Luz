@@ -137,6 +137,7 @@ Route::middleware(['auth:sanctum', 'legal-consent'])->prefix('booking')->group(f
     Route::post('/cycles/{ciclo}/enroll', [BookingController::class, 'enroll']);
     Route::post('/classes/{clase}/enroll', [BookingController::class, 'enrollIndividualClass']);
     Route::post('/enrollments/{inscripcion}/cancel', [BookingController::class, 'cancelEnrollment']);
+    Route::post('/enrollments/{inscripcion}/extension-months', [BookingController::class, 'enrollExtensionMonth']);
     Route::post('/reservations/{reserva}/cancel', [BookingController::class, 'cancelReservation']);
     Route::get('/recoveries/available-classes', [BookingController::class, 'recoveryClasses']);
     Route::post('/recoveries/{recuperacion}/book', [BookingController::class, 'bookRecovery']);
@@ -154,6 +155,9 @@ Route::middleware(['auth:sanctum', 'legal-consent'])->prefix('booking')->group(f
         Route::patch('/cycles/{ciclo}', [BookingAdminController::class, 'updateCycle']);
         Route::delete('/cycles/{ciclo}', [BookingAdminController::class, 'deleteCycle']);
         Route::post('/cycles/{ciclo}/classes/generate', [BookingAdminController::class, 'generateClasses']);
+        Route::post('/cycles/{ciclo}/fee', [BookingAdminController::class, 'changeCycleFee']);
+        Route::post('/cycles/{ciclo}/extend', [BookingAdminController::class, 'extendCycle']);
+        Route::patch('/cycles/{ciclo}/schedules/{horario}/time', [BookingAdminController::class, 'changeCycleScheduleTime']);
 
         Route::get('/classes', [BookingAdminController::class, 'classes']);
         Route::get('/classes/{clase}/reservations', [BookingAdminController::class, 'classReservations']);

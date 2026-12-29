@@ -56,7 +56,7 @@ export const getActividades = ({ silent = false } = {}) => (dispatch) => {
         })
         .catch(error => {
             if (silent) throw error
-            dispatch(setActividadesError(error.response?.data?.message || error.message || 'No se pudieron cargar las actividades.'))
+            dispatch(setActividadesError(error.response?.data?.message || error.message || 'No se pudieron cargar las terapias holísticas.'))
         })
         .finally(() => {
             if (!silent) dispatch(setActividadesLoading(false))

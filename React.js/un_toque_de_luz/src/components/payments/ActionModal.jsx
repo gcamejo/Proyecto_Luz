@@ -9,7 +9,12 @@ const ActionModal = ({ title, message, fields = [], submitLabel = 'Confirmar', d
 
   const change = (field, event) => {
     const value = field.type === 'checkbox' ? event.target.checked : event.target.value
-    setValues(current => ({ ...current, [field.name]: value }))
+    setValues(current => ({
+      ...current,
+      ...Object.fromEntries((field.resetFields || []).map(name => [name, ''])),
+      [field.name]: value,
+    }))
+    if (field.onChange) field.onChange(value)
   }
 
   const submit = async event => {

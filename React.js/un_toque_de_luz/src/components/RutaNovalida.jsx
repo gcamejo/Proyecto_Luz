@@ -31,7 +31,7 @@ const RutaNovalida = () => {
           </Link>
           {token ? (
             <Link className='route-not-found-secondary' to='/actividades'>
-              <BsCalendar2Week aria-hidden='true' /> Ver actividades
+              <BsCalendar2Week aria-hidden='true' /> Ver terapias holísticas
             </Link>
           ) : (
             <Link className='route-not-found-secondary' to='/cargarFicha'>Crear una cuenta</Link>

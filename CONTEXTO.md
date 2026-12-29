@@ -1,6 +1,28 @@
 # Guía vigente de producción — Un Toque de Luz
 
-Actualizada: 2026-12-26. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Los resultados históricos se identifican por fecha y no sustituyen las verificaciones de un nuevo despliegue.
+Actualizada: 2026-12-29. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta es la única guía operativa vigente. Los resultados históricos se identifican por fecha y no sustituyen las verificaciones de un nuevo despliegue.
+
+## Clases mensuales, cuotas y recuperaciones
+
+En la interfaz, los ciclos se llaman **clases mensuales**; la API y la base de datos conservan el nombre `ciclo`.
+
+- El precio configurado es la **cuota mensual**. Al inscribirse se genera automáticamente en Pagos una cuota por cada mes con clases reservadas. Si la inscripción es después del día 15, la cuota de ese mes es la mitad. Cada clase individual genera su propio cargo.
+- Para subir (o corregir) la cuota se usa **Actualizar cuota** en administración, con el mes desde el que rige (el actual o uno futuro). Se actualizan las cuotas sin pagos desde ese mes; las pagadas, parciales o con importe manual no cambian, y los descuentos se conservan. El historial queda en `ciclo_cuotas`, así que inscripciones y ampliaciones usan el valor de cada mes. Con alumnos inscriptos, la cuota no se cambia desde **Editar**. El precio por clase individual sí, y vale para reservas nuevas. Requiere la migración `2026_12_29_020000_create_ciclo_cuotas_table` (probada solo en SQLite).
+- Al dar de baja la inscripción se anulan las cuotas sin ningún pago de los meses siguientes; la del mes en curso se mantiene.
+- Administración registra los pagos a mano y puede recorrer las cuotas por mes en **Pagos**. **Generar cuotas faltantes** crea las de inscripciones anteriores a esta regla; conviene revisar que no queden junto a un cargo único antiguo por el mismo período.
+- Para usar un crédito de recuperación, la cuota del mes de la clase de origen debe estar pagada por completo y con importe mayor a cero, y el alumno no puede adeudar cargos de meses anteriores. El crédito se conserva y la pantalla explica el bloqueo; las reglas de vencimiento y cupo siguen vigentes.
+- Los textos legales en borrador todavía describen ciclos y precio único; falta revisarlos.
+- En **Pagos → Nuevo cargo**, al elegir un alumno se puede vincular el nuevo cargo manual a una de sus inscripciones. Luego hay que registrar y aplicar el pago completo; los cargos manuales existentes sin vínculo no habilitan recuperaciones. No se admiten cargos duplicados de la misma inscripción y mes ni cargos posteriores para un mes adicional al que el alumno ya se inscribió gratis.
+- Administración puede ampliar un ciclo generado a una fecha posterior. Se generan solo las clases nuevas no pasadas; se conservan las reservas y no se inscribe ni cobra automáticamente a los alumnos existentes. Desde **Mis reservas** pueden inscribirse a cada mes adicional y ver la cuota antes de confirmar; se crea al hacerlo, con la misma regla de media cuota después del día 15. Los días agregados del mes en que terminó el período original no generan un cargo adicional. Repetir una ampliación dentro de un mes ya contratado no genera otro cargo.
+- Quienes se inscriban por primera vez después de una ampliación reservan todas las clases futuras, con una cuota por cada mes.
+- La migración `2026_12_29_010000_add_cycle_extensions` permite varios cargos mensuales por inscripción y guarda el fin original del ciclo. Se probó únicamente con SQLite temporal: respaldar la base y ejecutar `php artisan migrate` antes de usar la función. No se aplicó a la base real ni se verificaron migración o concurrencia en MySQL.
+- Validación de las cuotas mensuales: suite de API con 180 pruebas (2 omitidas) sin fallos; frontend 60 de 61 (la de empaquetado no corre porque Windows tiene deshabilitados los scripts `.ps1`) y compilación correcta. No se probó en navegador ni con la base real.
+
+## Cambio de hora de clases generadas
+
+- En administración, **Cambiar horario** modifica la hora de las próximas clases programadas de un horario del ciclo, sin cambiar el día, las clases anteriores, las reservas ni otros ciclos que comparten ese horario. La hora del ciclo se conserva para futuras clases generadas e inscripciones.
+- El aviso por correo a personas con reservas afectadas es opcional; se muestra la lista de fallos para avisar manualmente. El envío utiliza Resend y requiere su configuración. La operación conserva el cambio aunque falle un correo.
+- La migración `2026_12_29_000000_add_cycle_schedule_start_override` se probó en SQLite temporal, pero no se aplicó a la base local real ni se verificó en producción. Respaldar la base y ejecutar `php artisan migrate` en el entorno correspondiente. No se verificó concurrencia MySQL ni envío real de avisos.
 
 ## Balance Fitboard y categorías de ciclos
 
@@ -56,7 +78,8 @@ Actualizada: 2026-12-26. API Laravel 13.45 / PHP 8.3; frontend React/Vite. Esta 
 
 - Dominio del frontend: `untoquedeluz.com.ar`.
 - API: `api.untoquedeluz.com.ar`, con document root apuntando a `api.untoquedeluz/public`.
-- PHP del hosting: 8.3. La base local real ya tiene aplicada la migración Sanctum; no ejecutar `migrate:fresh` sobre bases con información.
+- PHP del hosting: 8.3. La base local real ya tiene aplicada la migración Sanctum; no ejecutar `migrate:fresh` sobre bases con información sin autorización y respaldo verificado.
+- El seeder principal incluye `AdminInicialSeeder`: crea un administrador con email verificado usando `INITIAL_ADMIN_EMAIL` y `INITIAL_ADMIN_PASSWORD` del `.env` privado. La contraseña debe tener entre 12 y 100 caracteres. Si faltan credenciales, en consola interactiva las solicita y oculta la contraseña; en ejecución no interactiva deben configurarse antes. Al repetir el seed no cambia la contraseña de una cuenta existente con ese email y le asigna el perfil Admin. No guardar credenciales en el repositorio ni volcarlas al compartir un dump.
 - Zona horaria: `America/Argentina/Buenos_Aires` en ambos ejemplos y en PHPUnit. Las reglas de 24 horas, cambio de mes, último día del mes, medianoche local y resumen de pagos tienen tests en esa zona.
 - Producción: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=daily`, `LOG_DAYS=7`, `LOG_LEVEL=warning`.
 - Cache/sesión/cola: `CACHE_STORE=file`, `SESSION_DRIVER=file`, `QUEUE_CONNECTION=sync`.
@@ -168,8 +191,8 @@ El esquema usa `utf8mb4_general_ci` para tablas legacy y `utf8mb4_unicode_ci` pa
 Procedimiento repetible, siempre con dos bases descartables y nombres únicos; nunca apuntar estas variables a `un_toque_de_luz`:
 
 1. Crear `untoquedeluz_seed_export_tmp` vacía y asignarla a `DB_DATABASE` solo en el proceso local.
-2. Ejecutar `php artisan migrate:fresh --seed --force`. Esto crea schema, configuración de aviso y feriados, no usuarios de prueba.
-3. Para probar el primer administrador, ejecutar `php artisan db:seed --class=AdminInicialSeeder --force` en consola y usar credenciales efímeras. El prompt oculta la contraseña. Eliminar después esa cuenta de test del scratch antes de exportar.
+2. Configurar credenciales efímeras `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD` en el entorno privado de prueba, o ingresarlas en consola interactiva cuando las solicite el seeder. Verificar que la base seleccionada sea la descartable antes de continuar.
+3. Ejecutar `php artisan migrate:fresh --seed --force`. Esto elimina todas las tablas de la base seleccionada y crea el esquema, el administrador inicial verificado, la configuración de aviso y los feriados. Eliminar después la cuenta de test del scratch antes de exportar y verificar que no quede su hash en el dump.
 4. Desde ese scratch limpio, crear el dump fuera del repo y fuera de cualquier document root:
 
 ```sh

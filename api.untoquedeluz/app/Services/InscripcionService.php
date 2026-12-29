@@ -38,6 +38,11 @@ class InscripcionService
             if ($schedules->count() !== count($scheduleIds)) {
                 $this->fail('horario_ids', 'Every selected schedule must exist and be active.');
             }
+            $overrides = DB::table('ciclo_horarios')->where('ciclo_id', $ciclo->id)
+                ->whereIn('horario_id', $scheduleIds)->pluck('hora_inicio', 'horario_id');
+            foreach ($schedules as $schedule) {
+                $schedule->hora_inicio = $overrides[$schedule->id] ?? $schedule->hora_inicio;
+            }
 
             $now = Carbon::now(config('app.timezone'));
             $futureClasses = Clase::where('ciclo_id', $ciclo->id)
@@ -111,7 +116,7 @@ class InscripcionService
                 'ciclo_id' => $ciclo->id,
                 'tipo' => 'ciclo',
                 'estado' => 'activa',
-                'precio' => $ciclo->precio,
+                'precio' => $ciclo->cuotaActual(),
             ]);
             $enrollment->horarios()->sync($scheduleIds);
             foreach ($lockedClasses as $class) {

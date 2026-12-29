@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { BsFlower1 } from 'react-icons/bs'
 
 
 
@@ -91,7 +92,10 @@ return (
                   </NavLink>
                 </li>
                 <li className="nav-item">
-                  <NavLink className={({isActive}) => `nav-link${isActive ? ' active' : ''}`} to="/actividades">Actividades</NavLink>
+                  <NavLink className={({isActive}) => `nav-link site-nav-terapias${isActive ? ' active' : ''}`} to="/actividades">
+                    <BsFlower1 aria-hidden="true" />
+                    Terapias Holísticas
+                  </NavLink>
                 </li>
                 {user ? <NavbarUser/> : <li></li>}
                 {admin ? <NavbarAdmin/> : <li></li>}

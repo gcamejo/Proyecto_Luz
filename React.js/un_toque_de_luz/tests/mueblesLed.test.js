@@ -52,7 +52,7 @@ test('furniture navigation shows its decorative logo and active state', async ()
 
 test('furniture page renders honest catalog content and only valid configured WhatsApp links', async () => {
   const renderPage = async number => {
-    const server = await createServer({ configFile: false, envFile: false, server: { middlewareMode: true }, appType: 'custom' })
+    const server = await createServer({ configFile: false, envFile: false, server: { middlewareMode: true, hmr: false }, appType: 'custom' })
     try {
       server.config.env.VITE_WHATSAPP_NUMBER = number
       const { default: MueblesLed } = await server.ssrLoadModule('/src/pages/MueblesLed.jsx')
@@ -63,9 +63,10 @@ test('furniture page renders honest catalog content and only valid configured Wh
   }
 
   const withoutNumber = await renderPage(undefined)
-  assert.match(withoutNumber, /Catálogo de muebles LED/)
-  assert.match(withoutNumber, /no contamos con imágenes ni detalles de piezas/)
-  assert.match(withoutNumber, /disponibilidad se confirman en cada consulta/)
+  assert.match(withoutNumber, /<h2 id="led-catalog-title">Muebles LED en nuestros eventos<\/h2>/)
+  assert.match(withoutNumber, /Estamos completando el catálogo/)
+  assert.match(withoutNumber, /src="\/imagenes-sitio\/muebles-led\/celebraciones\.jpg"/)
+  assert.match(withoutNumber, /src="\/imagenes-sitio\/muebles-led\/eventos\.jpg"/)
   assert.match(withoutNumber, /id="catalogo-led"/)
   assert.doesNotMatch(withoutNumber, /wa\.me/)
 

@@ -16,6 +16,12 @@ const fetchWithParams = async ([url, params]) => {
 
 const studentName = alumno => `${alumno?.apellido || ''} ${alumno?.nombre || ''}`.trim()
 const metodoOptions = Object.entries(METODOS).map(([value, label]) => ({ value, label }))
+const areas = { yoga: 'Yoga', balance_fitboard: 'Balance Fitboard' }
+
+const shiftPeriod = (period, months) => {
+  const [year, month] = period.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1 + months, 1)).toISOString().slice(0, 7)
+}
 
 const PaymentModal = ({ userId, cargo, onSubmit, onClose }) => {
   const { data: account } = useSWR(`api/payments/admin/students/${userId}`, fetcher)
@@ -73,7 +79,9 @@ const PaymentModal = ({ userId, cargo, onSubmit, onClose }) => {
 }
 
 const NewChargeModal = ({ periodo, fixedStudent, onSubmit, onClose }) => {
+  const [selectedStudent, setSelectedStudent] = useState(fixedStudent ? String(fixedStudent.id) : '')
   const { data: students } = useSWR(fixedStudent ? null : 'api/yoguinis', fetcher)
+  const { data: account, error: accountError } = useSWR(selectedStudent ? `api/payments/admin/students/${selectedStudent}` : null, fetcher)
   const studentList = Array.isArray(students) ? students : students?.data || []
   const fields = [
     fixedStudent
@@ -83,10 +91,25 @@ const NewChargeModal = ({ periodo, fixedStudent, onSubmit, onClose }) => {
         label: 'Alumno',
         type: 'select',
         required: true,
+        onChange: setSelectedStudent,
+        resetFields: ['inscripcion_id'],
         options: [{ value: '', label: students ? 'Elegí un alumno' : 'Cargando alumnos...' }, ...studentList.map(student => ({ value: String(student.id), label: studentName(student) || student.email }))],
       },
     { name: 'concepto', label: 'Concepto', type: 'text', required: true },
     { name: 'periodo', label: 'Mes', type: 'month', required: true, defaultValue: periodo },
+    {
+      name: 'inscripcion_id',
+      label: 'Inscripción (opcional)',
+      type: 'select',
+      options: [
+        { value: '', label: !selectedStudent ? 'Elegí primero un alumno' : accountError ? 'No se pudieron cargar las inscripciones' : account ? 'Sin vincular' : 'Cargando inscripciones...' },
+        ...(account?.inscripciones || []).map(item => ({
+          value: String(item.id),
+          label: `${item.ciclo} · ${item.tipo === 'individual' ? `clase ${item.fecha_clase}` : 'mensual'} · ${item.estado}`,
+        })),
+      ],
+      hint: 'Para habilitar recuperaciones, vinculá el cargo a la inscripción de origen.',
+    },
     { name: 'monto_original', label: 'Monto', type: 'money', required: true },
     { name: 'vence_el', label: 'Vencimiento (opcional)', type: 'date' },
   ].filter(Boolean)
@@ -102,6 +125,7 @@ const NewChargeModal = ({ periodo, fixedStudent, onSubmit, onClose }) => {
         concepto: values.concepto.trim(),
         periodo: values.periodo,
         monto_original: values.monto_original.trim().replace(',', '.'),
+        ...(values.inscripcion_id ? { inscripcion_id: Number(values.inscripcion_id) } : {}),
         ...(values.vence_el ? { vence_el: values.vence_el } : {}),
       })}
       onClose={onClose}
@@ -207,7 +231,7 @@ const StudentDetail = ({ userId, onAction, onClose }) => {
 const AdminPagos = () => {
   const [periodo, setPeriodo] = useState(currentPeriod())
   const [estado, setEstado] = useState('')
-  const [search, setSearch] = useState('')
+  const [studentId, setStudentId] = useState('')
   const [detailUserId, setDetailUserId] = useState(null)
   const [dialog, setDialog] = useState(null)
   const [notice, setNotice] = useState('')
@@ -215,7 +239,11 @@ const AdminPagos = () => {
   const [generating, setGenerating] = useState(false)
   const [cycleId, setCycleId] = useState('')
 
-  const params = Object.fromEntries(Object.entries({ periodo, estado, q: search.trim() }).filter(([, value]) => value))
+  const params = Object.fromEntries(Object.entries({ periodo, estado, user_id: studentId }).filter(([, value]) => value))
+  const { data: students, error: studentsError } = useSWR('api/yoguinis', fetcher)
+  const studentOptions = [...(Array.isArray(students) ? students : students?.data || [])]
+    .map(student => ({ id: student.id, label: studentName(student) || student.email }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'es'))
   const summaryKey = ['api/payments/admin/summary', { periodo }]
   const { data: summary, error: summaryError, isLoading: summaryLoading, mutate: refreshSummary } = useSWR(summaryKey, fetchWithParams)
   const { data: charges = [], error: chargesError, isLoading: chargesLoading, mutate: refreshCharges } = useSWR(['api/payments/admin/charges', params], fetchWithParams)
@@ -236,13 +264,13 @@ const AdminPagos = () => {
 
   const generate = async () => {
     if (!cycleId) return
-    if (!window.confirm('Se crearán los cargos faltantes del ciclo para los alumnos inscriptos (los ya existentes se omiten). ¿Continuar?')) return
+    if (!window.confirm('Se crearán las cuotas mensuales faltantes de los alumnos inscriptos (las ya existentes se omiten). ¿Continuar?')) return
     setGenerating(true)
     setError('')
     setNotice('')
     try {
       const { data } = await axios.post(`api/payments/admin/cycles/${cycleId}/charges/generate`)
-      setNotice(`Cargos creados: ${data.creados}. Omitidos (ya existían): ${data.omitidos}. Sin precio en el ciclo: ${data.sin_precio}.`)
+      setNotice(`Cuotas creadas: ${data.creados}. Inscripciones sin cuotas nuevas: ${data.omitidos}.${data.sin_precio ? ' No tienen cuota configurada.' : ''}`)
       await refreshAll()
     } catch (requestErrorValue) {
       setError(requestError(requestErrorValue))
@@ -373,7 +401,9 @@ const AdminPagos = () => {
       )}
 
       <div className='payment-toolbar'>
+        <button type='button' className='booking-text-button' onClick={() => setPeriodo(shiftPeriod(periodo, -1))}>Mes anterior</button>
         <label>Mes<input type='month' value={periodo} onChange={event => event.target.value && setPeriodo(event.target.value)} /></label>
+        <button type='button' className='booking-text-button' onClick={() => setPeriodo(shiftPeriod(periodo, 1))}>Mes siguiente</button>
         <label>Estado
           <select value={estado} onChange={event => setEstado(event.target.value)}>
             <option value=''>Todos</option>
@@ -383,19 +413,35 @@ const AdminPagos = () => {
             <option value='anulado'>Anulado</option>
           </select>
         </label>
-        <label>Buscar alumno<input type='search' value={search} onChange={event => setSearch(event.target.value)} placeholder='Nombre o email' /></label>
+        <label>Buscar alumno
+          <select value={studentId} onChange={event => setStudentId(event.target.value)}>
+            <option value=''>{studentsError ? 'No se pudieron cargar los alumnos' : students ? 'Todos los alumnos' : 'Cargando alumnos...'}</option>
+            {studentOptions.map(student => <option key={student.id} value={student.id}>{student.label}</option>)}
+          </select>
+        </label>
         <span className='payment-toolbar-spacer' />
         <button type='button' className='booking-button booking-button-primary' onClick={() => setDialog({ type: 'charge' })}>Nuevo cargo</button>
       </div>
 
+      {summary?.meses_con_cargos?.length > 0 && (
+        <div className='payment-toolbar' aria-label='Meses con cargos'>
+          <span>Meses con cargos:</span>
+          {summary.meses_con_cargos.map(month => (
+            <button type='button' key={month.periodo} className='booking-text-button' aria-pressed={month.periodo === periodo} onClick={() => setPeriodo(month.periodo)}>
+              {formatPeriod(month.periodo)} ({month.cantidad})
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className='payment-toolbar'>
-        <label>Ciclo
+        <label>Clases mensuales
           <select value={cycleId} onChange={event => setCycleId(event.target.value)}>
-            <option value=''>Elegí un ciclo</option>
+            <option value=''>Elegí una opción</option>
             {cycles.map(cycle => <option key={cycle.id} value={cycle.id}>{cycle.nombre}</option>)}
           </select>
         </label>
-        <button type='button' className='booking-button' onClick={generate} disabled={!cycleId || generating}>{generating ? 'Generando...' : 'Generar cargos faltantes'}</button>
+        <button type='button' className='booking-button' onClick={generate} disabled={!cycleId || generating}>{generating ? 'Generando...' : 'Generar cuotas faltantes'}</button>
       </div>
 
       <section className='booking-section' aria-label={`Resumen de ${formatPeriod(periodo)}`}>
@@ -412,10 +458,10 @@ const AdminPagos = () => {
 
       <section className='booking-section'>
         <div className='booking-section-heading'><h2>Cargos de {formatPeriod(periodo)}</h2></div>
-        {chargesLoading ? <p className='booking-message' role='status'>Cargando cargos...</p> : charges.length === 0 ? <p className='booking-empty'>No hay cargos para este filtro.</p> : (
+        {chargesLoading ? <p className='booking-message' role='status'>Cargando cargos...</p> : charges.length === 0 ? <p className='booking-empty'>No hay cargos para este filtro. Si la cuota es de otro mes, elegilo en «Meses con cargos».</p> : (
           <div className='payment-table-wrap'>
             <table className='payment-table'>
-              <thead><tr><th>Alumno</th><th>Concepto</th><th className='payment-amount'>Monto</th><th className='payment-amount'>Aplicado</th><th className='payment-amount'>Saldo</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <thead><tr><th>Alumno</th><th>Pertenece a</th><th>Concepto</th><th className='payment-amount'>Monto</th><th className='payment-amount'>Aplicado</th><th className='payment-amount'>Saldo</th><th>Estado</th><th>Acciones</th></tr></thead>
               <tbody>
                 {charges.map(charge => (
                   <tr key={charge.id}>
@@ -423,6 +469,7 @@ const AdminPagos = () => {
                       <button type='button' className='payment-link' onClick={() => setDetailUserId(charge.user_id)}>{studentName(charge.alumno) || `Alumno #${charge.user_id}`}</button>
                       {toCents(charge.saldo_a_favor_alumno) > 0 && <span className='payment-credit-badge'>Saldo a favor {formatMoney(charge.saldo_a_favor_alumno)}</span>}
                     </td>
+                    <td>{areas[charge.ciclo?.tipo] || 'Otro'}</td>
                     <td>{charge.concepto}{charge.inscripcion_baja && <span className='payment-drop-warning'>Inscripción dada de baja, revisar cargo.</span>}</td>
                     <td className='payment-amount'>{formatMoney(charge.monto_final)}</td>
                     <td className='payment-amount'>{formatMoney(charge.aplicado)}</td>

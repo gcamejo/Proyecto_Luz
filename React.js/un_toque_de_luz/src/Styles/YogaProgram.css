@@ -169,7 +169,7 @@
 .yoga-practica div { padding: 18px 20px; }
 .yoga-practica h3 { margin: 0 0 8px; font-size: 23px; font-weight: 400; }
 .yoga-practica p { margin: 0; font-size: 14px; }
-.yoga-practicas-link { display: inline-block; margin-top: 28px; }
+.yoga-practicas-link { margin-top: 28px; }
 
 @media (max-width: 760px) {
   .yoga-program-hero { min-height: 410px; padding: 52px 26px 110px; background-position: 58% center; }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Booking\BookRecoveryRequest;
 use App\Http\Requests\Booking\EnrollCycleRequest;
+use App\Http\Requests\Booking\EnrollExtensionMonthRequest;
 use App\Http\Resources\Booking\ClaseResource;
 use App\Http\Resources\Booking\CicloResource;
 use App\Http\Resources\Booking\RecuperacionResource;
@@ -17,6 +18,7 @@ use App\Models\Recuperacion;
 use App\Models\Reserva;
 use App\Services\InscripcionService;
 use App\Services\InscripcionIndividualService;
+use App\Services\InscripcionExtensionService;
 use App\Services\RecuperacionService;
 use App\Services\ReservaService;
 use Carbon\Carbon;
@@ -71,7 +73,7 @@ class BookingController extends Controller
         return response()->json($inscripciones->enroll($request->user(), $clase), 201);
     }
 
-    public function myBookings(Request $request)
+    public function myBookings(Request $request, InscripcionExtensionService $extensions)
     {
         $yoguini = $request->user();
         $now = Carbon::now(config('app.timezone'));
@@ -79,7 +81,8 @@ class BookingController extends Controller
         $enrollments = $yoguini->inscripciones()
             ->with(['ciclo', 'horarios', 'reservas.clase.horario'])
             ->orderByDesc('created_at')->get()
-            ->each(function ($enrollment) use ($now, $noticeHours) {
+            ->each(function ($enrollment) use ($now, $noticeHours, $extensions) {
+                $enrollment->setAttribute('meses_extension_disponibles', $extensions->availableMonths($enrollment));
                 $enrollment->reservas->each(function ($reservation) use ($now, $noticeHours) {
                     $class = $reservation->clase;
                     $isUpcoming = $reservation->estado === 'reservada'
@@ -101,16 +104,26 @@ class BookingController extends Controller
         return response()->json([
             'inscripciones' => $enrollments,
             'recuperaciones' => $yoguini->recuperaciones()
-                ->with(['reservaOrigen.clase', 'reservaDestino.clase'])
+                ->with(['reservaOrigen.clase', 'reservaDestino.clase', 'inscripcion.ciclo'])
                 ->orderByDesc('created_at')->get(),
         ]);
     }
 
-    public function myCredits(Request $request)
+    public function enrollExtensionMonth(EnrollExtensionMonthRequest $request, Inscripcion $inscripcion, InscripcionExtensionService $extensions)
+    {
+        abort_unless((int) $request->user()->id === (int) $inscripcion->user_id, 403);
+        $validated = $request->validated();
+        return response()->json($extensions->enroll($request->user(), $inscripcion, $validated['periodo'], $validated['precio_aceptado']), 201);
+    }
+
+    public function myCredits(Request $request, RecuperacionService $recuperaciones)
     {
         $credits = $request->user()->recuperaciones()
             ->with(['reservaOrigen.clase', 'reservaDestino.clase'])
-            ->orderByDesc('created_at')->get();
+            ->orderByDesc('created_at')->get()
+            ->each(function ($credit) use ($recuperaciones) {
+                $credit->setAttribute('motivo_bloqueo_pago', $recuperaciones->paymentBlockReason($credit));
+            });
 
         return response()->json(RecuperacionResource::collection($credits)->resolve());
     }

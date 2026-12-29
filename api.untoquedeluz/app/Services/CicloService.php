@@ -3,10 +3,14 @@
 namespace App\Services;
 
 use App\Models\Ciclo;
+use App\Models\Clase;
 use App\Models\Horario;
+use App\Models\Reserva;
 use App\Services\GenerateCycleClasses;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CicloService
@@ -20,13 +24,24 @@ class CicloService
 
     public function all()
     {
-        return Ciclo::with('horarios')->withCount([
+        return Ciclo::with('horarios', 'cuotas')->withCount([
             'clases',
             'inscripciones',
             'clases as clases_programadas_count' => function ($query) {
                 $query->where('estado', 'programada');
             },
-        ])->orderByDesc('fecha_inicio')->get();
+        ])->orderByDesc('fecha_inicio')->get()->each(function ($ciclo) {
+            $this->presentFee($ciclo);
+        });
+    }
+
+    // La API expone en `precio` la cuota vigente y en `proxima_cuota` el aumento programado.
+    private function presentFee(Ciclo $ciclo): Ciclo
+    {
+        $ciclo->setAttribute('proxima_cuota', $ciclo->proximaCuota());
+        $ciclo->setAttribute('precio', $ciclo->cuotaActual());
+
+        return $ciclo->makeHidden('cuotas');
     }
 
     public function create(array $attributes)
@@ -45,7 +60,7 @@ class CicloService
 
     public function show(Ciclo $ciclo)
     {
-        return $ciclo->load('horarios')->loadCount(['clases', 'inscripciones']);
+        return $this->presentFee($ciclo->load('horarios')->loadCount(['clases', 'inscripciones']));
     }
 
     public function update(Ciclo $ciclo, array $attributes)
@@ -89,12 +104,19 @@ class CicloService
             }
 
             unset($attributes['horario_ids']);
+            if (array_key_exists('precio', $attributes)
+                && ($ciclo->cuotas()->exists() || $ciclo->inscripciones()->exists())) {
+                if (Money::cents($attributes['precio']) !== Money::cents($ciclo->cuotaActual())) {
+                    $this->fail('precio', 'Para cambiar la cuota usá «Actualizar cuota».');
+                }
+                unset($attributes['precio']);
+            }
             $ciclo->update($attributes);
             if (array_key_exists('horario_ids', $attributes) || $scheduleIds !== $currentScheduleIds) {
                 $ciclo->horarios()->sync($scheduleIds);
             }
 
-            return $ciclo->fresh()->load('horarios')->loadCount(['clases', 'inscripciones']);
+            return $this->presentFee($ciclo->fresh()->load('horarios')->loadCount(['clases', 'inscripciones']));
         });
     }
 
@@ -114,6 +136,105 @@ class CicloService
     public function generateClasses(Ciclo $ciclo)
     {
         return $this->generator->generate($ciclo);
+    }
+
+    public function extend(Ciclo $ciclo, string $endDate)
+    {
+        return DB::transaction(function () use ($ciclo, $endDate) {
+            $cycle = Ciclo::whereKey($ciclo->id)->lockForUpdate()->firstOrFail();
+            $previousEnd = $cycle->fecha_fin->copy();
+            $newEnd = Carbon::parse($endDate, config('app.timezone'))->startOfDay();
+            if (!$newEnd->gt($previousEnd)) {
+                $this->fail('fecha_fin', 'La nueva fecha debe ser posterior al fin actual del ciclo.');
+            }
+            if ($newEnd->lt(Carbon::now(config('app.timezone'))->startOfDay())) {
+                $this->fail('fecha_fin', 'La nueva fecha de fin no puede estar en el pasado.');
+            }
+            if (!$cycle->clases()->exists()) {
+                $this->fail('ciclo', 'Primero generá las clases del período original.');
+            }
+            $cycle->fecha_fin_original = $cycle->fecha_fin_original ?? $previousEnd;
+            $cycle->fecha_fin = $newEnd;
+            $cycle->save();
+            $result = $this->generator->generate($cycle, $previousEnd->copy()->addDay());
+
+            return ['cycle' => $cycle->fresh()->load('horarios'), 'created' => $result['created']];
+        });
+    }
+
+    public function changeScheduleTime(Ciclo $ciclo, Horario $horario, string $time, bool $notify)
+    {
+        $result = DB::transaction(function () use ($ciclo, $horario, $time, $notify) {
+            $ciclo = Ciclo::whereKey($ciclo->id)->lockForUpdate()->firstOrFail();
+            $schedule = $ciclo->horarios()->where('horarios.id', $horario->id)->lockForUpdate()->first();
+            if (!$schedule) {
+                $this->fail('horario', 'El horario no pertenece a este ciclo.');
+            }
+
+            $now = Carbon::now(config('app.timezone'));
+            $newTime = $time.':00';
+            $todayClasses = Clase::where('ciclo_id', $ciclo->id)
+                ->where('horario_id', $horario->id)
+                ->where('estado', 'programada')
+                ->whereDate('fecha', $now->toDateString())
+                ->lockForUpdate()->get();
+            foreach ($todayClasses as $class) {
+                if (($class->hora_inicio > $now->format('H:i:s')) !== ($newTime > $now->format('H:i:s'))) {
+                    $this->fail('hora_inicio', 'El nuevo horario no puede mover una clase de hoy hacia el pasado ni modificar una clase que ya comenzó.');
+                }
+            }
+
+            $classes = Clase::where('ciclo_id', $ciclo->id)
+                ->where('horario_id', $horario->id)
+                ->where('estado', 'programada')
+                ->where(function ($query) use ($now) {
+                    $query->whereDate('fecha', '>', $now->toDateString())
+                        ->orWhere(function ($today) use ($now) {
+                            $today->whereDate('fecha', $now->toDateString())
+                                ->where('hora_inicio', '>', $now->format('H:i:s'));
+                        });
+                })->orderBy('id')->lockForUpdate()->get();
+            if ($classes->isEmpty()) {
+                $this->fail('horario', 'No hay próximas clases programadas para este horario.');
+            }
+            $changedClasses = $classes->filter(function ($class) use ($newTime) {
+                return $class->hora_inicio !== $newTime;
+            });
+            if ($changedClasses->isEmpty() && ($schedule->pivot->hora_inicio ?? $schedule->hora_inicio) === $newTime) {
+                $this->fail('hora_inicio', 'El horario ya tiene esa hora de inicio.');
+            }
+
+            $reservations = $notify
+                ? Reserva::whereIn('clase_id', $changedClasses->pluck('id'))->where('estado', 'reservada')
+                    ->with(['yoguini', 'clase'])->orderBy('id')->lockForUpdate()->get()
+                : collect();
+
+            Clase::whereIn('id', $changedClasses->pluck('id'))->update(['hora_inicio' => $newTime]);
+            $ciclo->horarios()->updateExistingPivot($horario->id, ['hora_inicio' => $newTime]);
+
+            return ['classes' => $changedClasses->count(), 'reservations' => $reservations, 'cycle_name' => $ciclo->nombre];
+        });
+
+        $sent = 0;
+        $failed = [];
+        $eventId = (string) Str::uuid();
+        foreach ($result['reservations']->groupBy('user_id') as $userId => $reservations) {
+            $student = $reservations->first()->yoguini;
+            $dates = $reservations->map(function ($reservation) {
+                return $reservation->clase->fecha->format('d/m/Y');
+            })->unique()->sort()->implode(', ');
+            $text = "Hola {$student->nombre},\n\n"
+                ."Cambió la hora de tus clases del ciclo {$result['cycle_name']}.\n"
+                ."Nueva hora: {$time}. Fechas afectadas: {$dates}.\n\n"
+                ."Tus reservas se mantienen. Consultá tu cuenta para ver los detalles.";
+            if (app(ResendApiMailer::class)->send((string) $student->email, 'Cambio de horario de clases', $text, "cycle-time/{$eventId}/{$userId}", 'cycle_schedule_change')) {
+                $sent++;
+            } else {
+                $failed[] = ['nombre' => trim($student->nombre.' '.$student->apellido), 'email' => $student->email];
+            }
+        }
+
+        return ['clases_actualizadas' => $result['classes'], 'avisos_enviados' => $sent, 'avisos_fallidos' => $failed];
     }
 
     private function lockActiveSchedules(array $scheduleIds)

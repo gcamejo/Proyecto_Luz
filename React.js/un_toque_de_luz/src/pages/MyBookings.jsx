@@ -35,7 +35,7 @@ const MyBookings = () => {
 
   const cancelReservation = async reservation => {
     const confirmation = reservation.genera_credito
-      ? `¿Cancelar esta reserva? Se generará un crédito válido hasta el ${formatNumericDate(creditExpiryForClass(reservation.clase.fecha))}, para clases de ${formatMonthName(reservation.clase.fecha)}.`
+      ? `¿Cancelar esta reserva? Se generará un crédito válido hasta el ${formatNumericDate(creditExpiryForClass(reservation.clase.fecha))}, para clases de ${formatMonthName(reservation.clase.fecha)}. Para usarlo debe estar pagado el cargo del mes actual; no aplica a clases gratuitas o totalmente bonificadas.`
       : '¿Cancelar esta reserva? No se generará un crédito porque faltan menos de 24 horas.'
     if (!window.confirm(confirmation)) return
 
@@ -61,8 +61,8 @@ const MyBookings = () => {
     const futureReservations = enrollment.reservas.filter(reservation =>
       reservation.es_proxima && reservation.clase?.ciclo_id === enrollment.ciclo_id
     ).length
-    const cycleName = enrollment.ciclo?.nombre || 'este ciclo'
-    const confirmation = `¿Darte de baja de ${cycleName}? Se cancelarán ${futureReservations} clases futuras de este ciclo. Cada cancelación se revisará según el aviso mínimo de 24 horas. El historial y las clases pasadas se conservarán.`
+    const cycleName = enrollment.ciclo?.nombre || 'estas clases mensuales'
+    const confirmation = `¿Darte de baja de ${cycleName}? Se cancelarán ${futureReservations} clases futuras y se anularán las cuotas sin pagar de los próximos meses. La cuota del mes en curso se mantiene. Cada cancelación se revisará según el aviso mínimo de 24 horas. El historial y las clases pasadas se conservarán.`
     if (!window.confirm(confirmation)) return
 
     setBusyId(`enrollment-${enrollment.id}`)
@@ -83,6 +83,7 @@ const MyBookings = () => {
       else resultLines.push('No había clases futuras para cancelar.')
       if (creditsByMonth.length) resultLines.push(`Créditos por mes: ${creditsByMonth.join('; ')}.`)
       if (result.reservas_sin_credito) resultLines.push(`${result.reservas_sin_credito} reservas sin crédito por aviso menor a 24 horas.`)
+      if (result.cuotas_anuladas) resultLines.push(`${result.cuotas_anuladas} cuotas futuras anuladas.`)
       setNotice(resultLines.join(' '))
       await refresh()
     } catch (requestErrorValue) {
@@ -102,6 +103,24 @@ const MyBookings = () => {
       await axios.post(`api/booking/recoveries/${credit.id}/book`, { clase_id: classId })
       setNotice('Clase de recuperación reservada.')
       setSelectedClasses(current => ({ ...current, [credit.id]: '' }))
+      await refresh()
+    } catch (requestErrorValue) {
+      setError(requestError(requestErrorValue))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const enrollExtensionMonth = async (enrollment, month) => {
+    const price = Number(month.precio).toLocaleString('es-AR')
+    if (!window.confirm(`¿Inscribirte a ${formatMonthName(`${month.periodo}-01`)} de ${month.periodo.slice(0, 4)}? Se reservarán ${month.clases} clases y la cuota a generar será $${price}.`)) return
+    const key = `extension-${enrollment.id}-${month.periodo}`
+    setBusyId(key)
+    setError('')
+    setNotice('')
+    try {
+      const { data: result } = await axios.post(`api/booking/enrollments/${enrollment.id}/extension-months`, { periodo: month.periodo, precio_aceptado: month.precio })
+      setNotice(`Inscripción confirmada: ${result.clases_reservadas} clases reservadas.${result.cargo_creado ? ' Se generó el cargo correspondiente.' : ' No se generó un cargo adicional.'}`)
       await refresh()
     } catch (requestErrorValue) {
       setError(requestError(requestErrorValue))
@@ -145,7 +164,7 @@ const MyBookings = () => {
       <header className='booking-heading'>
         <p className='booking-eyebrow'>Tu práctica</p>
         <h1 id='my-bookings-title'>Mis reservas</h1>
-        <p>Consultá tus clases y usá tus créditos de recuperación dentro del mes.</p>
+        <p>Consultá tus clases y usá tus créditos de recuperación dentro del mes, con ese mes pagado y sin deudas anteriores.</p>
       </header>
       {displayError && <p className='booking-message booking-message-error' role='alert'>{displayError}</p>}
       {notice && <p className='booking-message booking-message-success' role='status'>{notice}</p>}
@@ -154,7 +173,7 @@ const MyBookings = () => {
           <section className='booking-section' aria-labelledby='upcoming-title'>
             <div className='booking-section-heading'>
               <div><p className='booking-eyebrow'>Próximas</p><h2 id='upcoming-title'>Mis clases</h2></div>
-              <Link className='booking-inline-link' to='/reservarCiclo'>Explorar ciclos</Link>
+              <Link className='booking-inline-link' to='/reservarCiclo'>Explorar clases mensuales</Link>
             </div>
             {activeEnrollments.length > 0 && (
               <div className='booking-reservation-list'>
@@ -175,9 +194,23 @@ const MyBookings = () => {
                           disabled={busyId === `enrollment-${enrollment.id}`}
                           onClick={() => cancelEnrollment(enrollment)}
                         >
-                          {busyId === `enrollment-${enrollment.id}` ? 'Procesando baja...' : 'Darme de baja del ciclo'}
+                          {busyId === `enrollment-${enrollment.id}` ? 'Procesando baja...' : 'Darme de baja'}
                         </button>
                       </header>
+                      {enrollment.meses_extension_disponibles?.length > 0 && (
+                        <div>
+                          <p>Meses adicionales disponibles:</p>
+                          {enrollment.meses_extension_disponibles.map(month => (
+                            <div className='booking-extension-month' key={month.periodo}>
+                              <span>{formatMonthName(`${month.periodo}-01`)} {month.periodo.slice(0, 4)} · {month.clases} clases · cuota a generar ${Number(month.precio).toLocaleString('es-AR')}</span>
+                              {month.motivo_bloqueo && <span>{month.motivo_bloqueo}</span>}
+                              <button className='booking-text-button' type='button' disabled={Boolean(busyId) || Boolean(month.motivo_bloqueo)} onClick={() => enrollExtensionMonth(enrollment, month)}>
+                                {busyId === `extension-${enrollment.id}-${month.periodo}` ? 'Inscribiendo...' : 'Inscribirme al mes'}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </article>
                   )
                 })}
@@ -211,16 +244,17 @@ const MyBookings = () => {
                         <p>Válido para clases de <strong>{formatMonthName(credit.vence_en)}</strong></p>
                         <p>Vence el <strong>{formatDate(credit.vence_en)}</strong></p>
                         {credit.reserva_origen?.clase && <small>Origen: {formatDate(credit.reserva_origen.clase.fecha)}</small>}
+                        {credit.estado === 'disponible' && credit.motivo_bloqueo_pago && <p role='status'>{credit.motivo_bloqueo_pago}</p>}
                       </div>
                       {credit.estado === 'disponible' && (
                         <div className='booking-credit-action'>
                           <label className='booking-visually-hidden' htmlFor={`credit-class-${credit.id}`}>Clase destino para el crédito {credit.id}</label>
-                          <select id={`credit-class-${credit.id}`} value={selectedClasses[credit.id] || ''} onChange={event => setSelectedClasses(current => ({ ...current, [credit.id]: event.target.value }))}>
+                          <select id={`credit-class-${credit.id}`} value={selectedClasses[credit.id] || ''} disabled={Boolean(credit.motivo_bloqueo_pago)} onChange={event => setSelectedClasses(current => ({ ...current, [credit.id]: event.target.value }))}>
                             <option value=''>Elegí una clase con lugar en {formatMonthName(credit.vence_en)}</option>
                             {options.map(classItem => <option value={classItem.id} key={classItem.id}>{classItem.ciclo?.nombre} · {formatDate(classItem.fecha)} · {classItem.hora_inicio.slice(0, 5)} · {classItem.disponibles} lugares</option>)}
                           </select>
-                          {options.length === 0 && <small className='booking-muted'>No hay clases futuras con lugar dentro de la vigencia de este crédito.</small>}
-                          <button className='booking-button booking-button-primary' type='button' disabled={!selectedClasses[credit.id] || busyId === `credit-${credit.id}`} onClick={() => bookRecovery(credit)}>
+                          {!credit.motivo_bloqueo_pago && options.length === 0 && <small className='booking-muted'>No hay clases futuras con lugar dentro de la vigencia de este crédito.</small>}
+                          <button className='booking-button booking-button-primary' type='button' disabled={Boolean(credit.motivo_bloqueo_pago) || !selectedClasses[credit.id] || busyId === `credit-${credit.id}`} onClick={() => bookRecovery(credit)}>
                             <BsArrowRepeat aria-hidden='true' /> {busyId === `credit-${credit.id}` ? 'Reservando...' : 'Usar crédito'}
                           </button>
                         </div>

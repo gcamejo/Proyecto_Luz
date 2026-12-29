@@ -15,6 +15,11 @@ const requestError = error => {
   return validation ? Object.values(validation).flat().join(' ') : error.response?.data?.message || error.message || 'No se pudo completar la solicitud.'
 }
 const formatDate = date => new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
+const monthFromNow = offset => {
+  const today = new Date()
+  const month = new Date(today.getFullYear(), today.getMonth() + offset, 1)
+  return `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`
+}
 const formatClassDate = date => new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
 const fetchClasses = async ([url, params]) => {
   const { data } = await axios.get(url, { params })
@@ -28,6 +33,9 @@ const BookingAdmin = () => {
   const [editingScheduleId, setEditingScheduleId] = useState(null)
   const [editingCycleId, setEditingCycleId] = useState(null)
   const [editingHolidayId, setEditingHolidayId] = useState(null)
+  const [changingTime, setChangingTime] = useState(null)
+  const [extendingCycle, setExtendingCycle] = useState(null)
+  const [changingFee, setChangingFee] = useState(null)
   const [classFilters, setClassFilters] = useState({ fecha: '', ciclo_id: '' })
   const [saving, setSaving] = useState('')
   const [error, setError] = useState('')
@@ -43,6 +51,7 @@ const BookingAdmin = () => {
   const refresh = () => Promise.all([refreshSchedules(), refreshCycles(), refreshClasses(), refreshHolidays()])
   const editingCycle = cycles.find(cycle => cycle.id === editingCycleId)
   const cycleSchedulesLocked = Boolean(editingCycle && editingCycle.clases_count > 0)
+  const cycleFeeLocked = Boolean(editingCycle && (editingCycle.inscripciones_count > 0 || editingCycle.proxima_cuota))
   const validCycleSelection = cycleForm.horario_ids.length === Number(cycleForm.clases_por_semana)
 
   const runAction = async (key, action, successMessage, refreshData = refresh) => {
@@ -93,7 +102,7 @@ const BookingAdmin = () => {
     const action = updating
       ? () => axios.patch(`api/booking/admin/cycles/${editingCycleId}`, payload)
       : () => axios.post('api/booking/admin/cycles', payload)
-    runAction(actionKey, action, updating ? 'Ciclo actualizado.' : 'Ciclo creado; generá sus clases para habilitar inscripciones.')
+    runAction(actionKey, action, updating ? 'Clases mensuales actualizadas.' : 'Clases mensuales creadas; generá las clases para habilitar inscripciones.')
       .then(success => {
         if (success) {
           setCycleForm(blankCycle)
@@ -127,6 +136,43 @@ const BookingAdmin = () => {
       horario_ids: (cycle.horarios || []).map(schedule => String(schedule.id)),
       precio: String(cycle.precio),
       precio_clase_individual: cycle.precio_clase_individual == null ? '' : String(cycle.precio_clase_individual),
+    })
+  }
+
+  const changeCycleTime = event => {
+    event.preventDefault()
+    const { cycleId, scheduleId, time, notify } = changingTime
+    runAction(
+      `cycle-time-${cycleId}`,
+      () => axios.patch(`api/booking/admin/cycles/${cycleId}/schedules/${scheduleId}/time`, { hora_inicio: time, avisar: notify }),
+      result => `Horario actualizado en ${result.clases_actualizadas} clases. ${notify ? `Avisos enviados: ${result.avisos_enviados}; fallidos: ${result.avisos_fallidos.length}.${result.avisos_fallidos.length ? ` Avisá manualmente a: ${result.avisos_fallidos.map(person => `${person.nombre} (${person.email || 'sin correo'})`).join(', ')}.` : ''}` : 'No se enviaron avisos.'}`
+    ).then(success => {
+      if (success) setChangingTime(null)
+    })
+  }
+
+  const changeFee = event => {
+    event.preventDefault()
+    const { cycleId, price, from } = changingFee
+    if (!window.confirm(`¿Aplicar la cuota de $${Number(price).toLocaleString('es-AR')} desde ${from.split('-').reverse().join('/')}?`)) return
+    runAction(
+      `fee-${cycleId}`,
+      () => axios.post(`api/booking/admin/cycles/${cycleId}/fee`, { precio: Number(price), desde: from }),
+      result => `Cuota actualizada. Cargos modificados: ${result.cargos_actualizados}; sin cambios por tener pagos: ${result.con_pagos}; sin cambios por importe manual: ${result.importe_manual}.`
+    ).then(success => {
+      if (success) setChangingFee(null)
+    })
+  }
+
+  const extendCycle = event => {
+    event.preventDefault()
+    const { cycleId, endDate } = extendingCycle
+    runAction(
+      `extend-${cycleId}`,
+      () => axios.post(`api/booking/admin/cycles/${cycleId}/extend`, { fecha_fin: endDate }),
+      result => `Período ampliado: ${result.created} clases nuevas. Los alumnos existentes deben inscribirse a los meses adicionales.`
+    ).then(success => {
+      if (success) setExtendingCycle(null)
     })
   }
 
@@ -178,14 +224,14 @@ const BookingAdmin = () => {
 
   const toggleCycle = cycle => runAction(`toggle-cycle-${cycle.id}`,
     () => axios.patch(`api/booking/admin/cycles/${cycle.id}`, { activo: !cycle.activo }),
-    cycle.activo ? 'Ciclo pausado.' : 'Ciclo activado.'
+    cycle.activo ? 'Clases mensuales pausadas.' : 'Clases mensuales activadas.'
   )
 
   const deleteCycle = cycle => {
-    if (!window.confirm(`¿Eliminar el ciclo ${cycle.nombre} de la administración? Se conservarán sus clases, reservas, créditos e historial.`)) return
+    if (!window.confirm(`¿Eliminar ${cycle.nombre} de la administración? Se conservarán sus clases, reservas, créditos e historial.`)) return
     return runAction(`delete-cycle-${cycle.id}`,
       () => axios.delete(`api/booking/admin/cycles/${cycle.id}`),
-      'Ciclo eliminado de la administración; el historial se conserva.'
+      'Eliminado de la administración; el historial se conserva.'
     )
   }
 
@@ -221,7 +267,7 @@ const BookingAdmin = () => {
     <section className='booking-page booking-admin-page' aria-labelledby='booking-admin-title'>
       <header className='booking-heading'>
         <p className='booking-eyebrow'>Administración</p>
-        <h1 id='booking-admin-title'>Ciclos y reservas</h1>
+        <h1 id='booking-admin-title'>Clases mensuales y reservas</h1>
         <p>Configurá horarios semanales, generá clases y gestioná feriados y asistencia.</p>
       </header>
       {displayError && <p className='booking-message booking-message-error' role='alert'>{displayError}</p>}
@@ -263,9 +309,9 @@ const BookingAdmin = () => {
         </section>
 
         <section className='booking-section' aria-labelledby='cycles-title'>
-          <div className='booking-section-heading'><div><p className='booking-eyebrow'>Período de reserva</p><h2 id='cycles-title'>Ciclos</h2></div></div>
+          <div className='booking-section-heading'><div><p className='booking-eyebrow'>Período de reserva</p><h2 id='cycles-title'>Clases mensuales</h2></div></div>
           <form className='booking-admin-form' onSubmit={createCycle}>
-            <label className='booking-form-wide'>Nombre del ciclo<input value={cycleForm.nombre} onChange={event => setCycleForm(current => ({ ...current, nombre: event.target.value }))} required maxLength='255' /></label>
+            <label className='booking-form-wide'>Nombre<input value={cycleForm.nombre} onChange={event => setCycleForm(current => ({ ...current, nombre: event.target.value }))} required maxLength='255' /></label>
             <label>Tipo de clase<select value={cycleForm.tipo} onChange={event => setCycleForm(current => ({ ...current, tipo: event.target.value }))} required>
               {Object.entries(tiposCiclo).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select></label>
@@ -273,10 +319,10 @@ const BookingAdmin = () => {
             <label>Fecha de inicio<input type='date' value={cycleForm.fecha_inicio} onChange={event => setCycleForm(current => ({ ...current, fecha_inicio: event.target.value }))} required /></label>
             <label>Fecha de fin<input type='date' min={cycleForm.fecha_inicio} value={cycleForm.fecha_fin} onChange={event => setCycleForm(current => ({ ...current, fecha_fin: event.target.value }))} required /></label>
             <label>Clases por semana<input type='number' min='1' max='7' value={cycleForm.clases_por_semana} onChange={event => setCycleForm(current => ({ ...current, clases_por_semana: event.target.value }))} required /></label>
-            <label>Precio del ciclo<input type='number' min='0' step='0.01' value={cycleForm.precio} onChange={event => setCycleForm(current => ({ ...current, precio: event.target.value }))} required /></label>
+            <label>Cuota mensual<input type='number' min='0' step='0.01' value={cycleForm.precio} onChange={event => setCycleForm(current => ({ ...current, precio: event.target.value }))} disabled={cycleFeeLocked} title={cycleFeeLocked ? 'Para cambiarla usá «Actualizar cuota».' : undefined} required /></label>
             <label>Precio por clase individual<input type='number' min='0' step='0.01' value={cycleForm.precio_clase_individual} onChange={event => setCycleForm(current => ({ ...current, precio_clase_individual: event.target.value }))} required /></label>
             <fieldset className='booking-schedule-options booking-form-wide' aria-describedby='cycle-schedule-count'>
-              <legend>Horarios para este ciclo</legend>
+              <legend>Horarios semanales</legend>
               {schedules.length === 0 ? <p className='booking-muted'>Primero creá horarios semanales activos.</p> : schedules.map(schedule => {
                 const scheduleId = String(schedule.id)
                 const selected = cycleForm.horario_ids.includes(scheduleId)
@@ -291,7 +337,7 @@ const BookingAdmin = () => {
                       onChange={() => toggleCycleSchedule(schedule.id)}
                     />
                     <span className='booking-schedule-main'>
-                      <strong>{weekdays[schedule.dia_semana]} · {schedule.hora_inicio.slice(0, 5)}</strong>
+                      <strong>{weekdays[schedule.dia_semana]} · {(editingCycle?.horarios?.find(item => item.id === schedule.id)?.pivot?.hora_inicio || schedule.hora_inicio).slice(0, 5)}</strong>
                       <span>{schedule.duracion_min} min · {schedule.cupo} lugares</span>
                     </span>
                     <span className='booking-schedule-side'>
@@ -303,20 +349,23 @@ const BookingAdmin = () => {
               })}
               <p id='cycle-schedule-count' className={validCycleSelection ? 'booking-selection-valid' : 'booking-muted'}>
                 Seleccionados: {cycleForm.horario_ids.length} de {cycleForm.clases_por_semana}
-                {cycleSchedulesLocked && ' · No se pueden cambiar con clases generadas'}
+                {cycleSchedulesLocked && ' · Para modificar la hora de las próximas clases usá «Cambiar horario»'}
               </p>
             </fieldset>
             <button className='booking-button booking-button-primary booking-form-wide' type='submit' disabled={Boolean(saving) || !validCycleSelection}>
-              <BsPlusLg aria-hidden='true' /> {saving === (editingCycleId ? `cycle-update-${editingCycleId}` : 'cycle-create') ? 'Guardando...' : editingCycleId ? 'Guardar ciclo' : 'Crear ciclo'}
+              <BsPlusLg aria-hidden='true' /> {saving === (editingCycleId ? `cycle-update-${editingCycleId}` : 'cycle-create') ? 'Guardando...' : editingCycleId ? 'Guardar cambios' : 'Crear clases mensuales'}
             </button>
             {editingCycleId && <button className='booking-text-button booking-form-wide' type='button' onClick={() => { setEditingCycleId(null); setCycleForm(blankCycle) }}>Cancelar edición</button>}
           </form>
           <div className='booking-admin-list'>
             {cycles.map(cycle => (
-              <div className='booking-admin-list-row' key={cycle.id}>
-                <div><strong>{cycle.nombre}</strong><span>{tiposCiclo[cycle.tipo]} · {formatDate(cycle.fecha_inicio)} a {formatDate(cycle.fecha_fin)} · {cycle.clases_por_semana} días/semana · Ciclo: ${Number(cycle.precio).toLocaleString('es-AR')} · Individual: {cycle.precio_clase_individual == null ? 'Sin configurar' : `$${Number(cycle.precio_clase_individual).toLocaleString('es-AR')}`}</span>{cycle.descripcion && <small>{cycle.descripcion}</small>}<small>{(cycle.horarios || []).map(schedule => `${weekdays[schedule.dia_semana]} ${schedule.hora_inicio.slice(0, 5)}`).join(' · ') || 'Sin horarios seleccionados'}</small><small>{cycle.clases_count} clases ({cycle.clases_programadas_count} programadas) · {cycle.inscripciones_count} inscripciones</small></div>
+              <div className={`booking-admin-list-row${changingTime?.cycleId === cycle.id || changingFee?.cycleId === cycle.id || extendingCycle?.cycleId === cycle.id ? ' booking-cycle-form-open' : ''}`} key={cycle.id}>
+                <div><strong>{cycle.nombre}</strong><span>{tiposCiclo[cycle.tipo]} · {formatDate(cycle.fecha_inicio)} a {formatDate(cycle.fecha_fin)} · {cycle.clases_por_semana} días/semana · Cuota mensual: ${Number(cycle.precio).toLocaleString('es-AR')}{cycle.proxima_cuota && ` (desde ${cycle.proxima_cuota.desde.split('-').reverse().join('/')}: $${Number(cycle.proxima_cuota.precio).toLocaleString('es-AR')})`} · Individual: {cycle.precio_clase_individual == null ? 'Sin configurar' : `$${Number(cycle.precio_clase_individual).toLocaleString('es-AR')}`}</span>{cycle.descripcion && <small>{cycle.descripcion}</small>}<small>{(cycle.horarios || []).map(schedule => `${weekdays[schedule.dia_semana]} ${(schedule.pivot?.hora_inicio || schedule.hora_inicio).slice(0, 5)}`).join(' · ') || 'Sin horarios seleccionados'}</small><small>{cycle.clases_count} clases ({cycle.clases_programadas_count} programadas) · {cycle.inscripciones_count} inscripciones</small></div>
                 <div className='booking-row-actions'>
                   <button className='booking-text-button' type='button' disabled={Boolean(saving)} onClick={() => editCycle(cycle)}>Editar</button>
+                  <button className='booking-text-button' type='button' disabled={Boolean(saving)} onClick={() => { setChangingTime(null); setExtendingCycle(null); setChangingFee({ cycleId: cycle.id, price: '', from: monthFromNow(1) }) }}>Actualizar cuota</button>
+                  {cycle.clases_count > 0 && cycle.horarios?.length > 0 && <button className='booking-text-button' type='button' disabled={Boolean(saving)} onClick={() => { setChangingFee(null); setExtendingCycle(null); setChangingTime({ cycleId: cycle.id, scheduleId: String(cycle.horarios[0].id), time: (cycle.horarios[0].pivot?.hora_inicio || cycle.horarios[0].hora_inicio).slice(0, 5), notify: false }) }}>Cambiar horario</button>}
+                  {cycle.clases_count > 0 && <button className='booking-text-button' type='button' disabled={Boolean(saving)} onClick={() => { setChangingTime(null); setChangingFee(null); setExtendingCycle({ cycleId: cycle.id, endDate: '' }) }}>Ampliar período</button>}
                   <button className='booking-text-button' type='button' disabled={Boolean(saving) || !cycle.horarios?.length} onClick={() => generateCycle(cycle)}>{saving === `generate-${cycle.id}` ? 'Generando...' : 'Generar clases'}</button>
                   <button className='booking-text-button' type='button' disabled={Boolean(saving)} onClick={() => toggleCycle(cycle)}>{cycle.activo ? 'Pausar' : 'Activar'}</button>
                   <button
@@ -324,15 +373,49 @@ const BookingAdmin = () => {
                     type='button'
                     disabled={Boolean(saving) || cycle.activo || cycle.clases_programadas_count > 0}
                     title={cycle.activo
-                      ? 'Pausá el ciclo antes de eliminarlo.'
+                      ? 'Pausá las clases antes de eliminarlas.'
                       : cycle.clases_programadas_count > 0
                         ? 'Cancelá todas las clases programadas antes de eliminarlo.'
-                        : 'El ciclo se quitará de administración y se conservará su historial.'}
+                        : 'Se quitarán de administración y se conservará su historial.'}
                     onClick={() => deleteCycle(cycle)}
                   >Eliminar</button>
-                  {cycle.activo && <small className='booking-muted'>Pausá el ciclo para habilitar su eliminación.</small>}
+                  {cycle.activo && <small className='booking-muted'>Pausá las clases para habilitar su eliminación.</small>}
                   {!cycle.activo && cycle.clases_programadas_count > 0 && <small className='booking-muted'>Cancelá las clases programadas para habilitar su eliminación.</small>}
                 </div>
+                {changingTime?.cycleId === cycle.id && (
+                  <form className='booking-admin-form' onSubmit={changeCycleTime}>
+                    <p className='booking-form-wide booking-muted'>Se actualizarán solo las próximas clases programadas de este grupo. Las reservas se conservan; el día y las clases anteriores no cambian.</p>
+                    <label>Horario
+                      <select value={changingTime.scheduleId} onChange={event => {
+                        const schedule = cycle.horarios.find(item => String(item.id) === event.target.value)
+                        setChangingTime(current => ({ ...current, scheduleId: event.target.value, time: (schedule.pivot?.hora_inicio || schedule.hora_inicio).slice(0, 5) }))
+                      }}>
+                        {cycle.horarios.map(schedule => <option value={schedule.id} key={schedule.id}>{weekdays[schedule.dia_semana]} · {(schedule.pivot?.hora_inicio || schedule.hora_inicio).slice(0, 5)}</option>)}
+                      </select>
+                    </label>
+                    <label>Nueva hora<input type='time' required value={changingTime.time} onChange={event => setChangingTime(current => ({ ...current, time: event.target.value }))} /></label>
+                    <label className='booking-form-wide booking-notify-option'><input type='checkbox' checked={changingTime.notify} onChange={event => setChangingTime(current => ({ ...current, notify: event.target.checked }))} /> Avisar por correo a las personas con reservas afectadas</label>
+                    <button className='booking-button booking-button-primary' type='submit' disabled={Boolean(saving)}>{saving === `cycle-time-${cycle.id}` ? 'Guardando...' : 'Guardar horario'}</button>
+                    <button className='booking-text-button' type='button' disabled={Boolean(saving)} onClick={() => setChangingTime(null)}>Cancelar</button>
+                  </form>
+                )}
+                {changingFee?.cycleId === cycle.id && (
+                  <form className='booking-admin-form' onSubmit={changeFee}>
+                    <p className='booking-form-wide booking-muted'>Se actualizan las cuotas sin pagos desde el mes elegido. Las pagadas, con pagos parciales o con importe cargado a mano no cambian.</p>
+                    <label>Nueva cuota mensual<input type='number' min='0.01' step='0.01' required value={changingFee.price} onChange={event => setChangingFee(current => ({ ...current, price: event.target.value }))} /></label>
+                    <label>Rige desde<input type='month' required min={monthFromNow(0)} value={changingFee.from} onChange={event => setChangingFee(current => ({ ...current, from: event.target.value }))} /></label>
+                    <button className='booking-button booking-button-primary' type='submit' disabled={Boolean(saving)}>{saving === `fee-${cycle.id}` ? 'Guardando...' : 'Guardar cuota'}</button>
+                    <button className='booking-text-button' type='button' disabled={Boolean(saving)} onClick={() => setChangingFee(null)}>Cancelar</button>
+                  </form>
+                )}
+                {extendingCycle?.cycleId === cycle.id && (
+                  <form className='booking-admin-form' onSubmit={extendCycle}>
+                    <p className='booking-form-wide booking-muted'>Se crearán clases después del fin actual, sin reservas ni cargos automáticos. Los alumnos ya inscriptos podrán elegir cada mes adicional.</p>
+                    <label>Nueva fecha de fin<input type='date' required min={cycle.fecha_fin.slice(0, 10)} value={extendingCycle.endDate} onChange={event => setExtendingCycle(current => ({ ...current, endDate: event.target.value }))} /></label>
+                    <button className='booking-button booking-button-primary' type='submit' disabled={Boolean(saving)}>{saving === `extend-${cycle.id}` ? 'Ampliando...' : 'Generar clases adicionales'}</button>
+                    <button className='booking-text-button booking-form-wide' type='button' disabled={Boolean(saving)} onClick={() => setExtendingCycle(null)}>Cancelar</button>
+                  </form>
+                )}
               </div>
             ))}
           </div>
@@ -367,13 +450,13 @@ const BookingAdmin = () => {
         <div className='booking-section-heading'><div><p className='booking-eyebrow'>Operación diaria</p><h2 id='classes-title'>Clases generadas</h2></div><span className='booking-count'>{classes.length} clases</span></div>
         <div className='booking-class-filters'>
           <label>Fecha<input type='date' value={classFilters.fecha} onChange={event => setClassFilters(current => ({ ...current, fecha: event.target.value }))} /></label>
-          <label>Ciclo<select value={classFilters.ciclo_id} onChange={event => setClassFilters(current => ({ ...current, ciclo_id: event.target.value }))}>
-            <option value=''>Todos los ciclos</option>
+          <label>Clases mensuales<select value={classFilters.ciclo_id} onChange={event => setClassFilters(current => ({ ...current, ciclo_id: event.target.value }))}>
+            <option value=''>Todas</option>
             {cycles.map(cycle => <option value={cycle.id} key={cycle.id}>{tiposCiclo[cycle.tipo] ?? 'Tipo no disponible'} · {cycle.nombre}</option>)}
           </select></label>
           {(classFilters.fecha || classFilters.ciclo_id) && <button className='booking-text-button' type='button' onClick={() => setClassFilters({ fecha: '', ciclo_id: '' })}>Limpiar filtros</button>}
         </div>
-        {loading ? <p className='booking-muted'>Cargando agenda...</p> : classes.length === 0 ? <p className='booking-empty'>Generá las clases desde un ciclo para gestionarlas acá.</p> : (
+        {loading ? <p className='booking-muted'>Cargando agenda...</p> : classes.length === 0 ? <p className='booking-empty'>Generá las clases desde Clases mensuales para gestionarlas acá.</p> : (
           <div className='booking-class-list'>
             {classes.map(classItem => {
               const available = Math.max(0, classItem.cupo - classItem.ocupados)

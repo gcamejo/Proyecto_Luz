@@ -80,6 +80,19 @@ class PaymentLedgerTest extends TestCase
         $missing = $this->enrollment(Yoguini::factory()->create(), $cycle);
         $existing = $this->enrollment(Yoguini::factory()->create(), $cycle);
         $dropped = $this->enrollment(Yoguini::factory()->create(), $cycle, 'cancelada');
+        $schedule = Horario::create([
+            'dia_semana' => 2, 'hora_inicio' => '10:00:00', 'duracion_min' => 60,
+            'nivel' => 'General', 'profesor' => 'Instructor', 'cupo' => 10, 'activo' => true,
+        ]);
+        $cycle->horarios()->sync([$schedule->id]);
+        app(GenerateCycleClasses::class)->generate($cycle);
+        $class = Clase::where('ciclo_id', $cycle->id)->firstOrFail();
+        foreach ([$missing, $existing, $dropped] as $item) {
+            Reserva::create([
+                'inscripcion_id' => $item->id, 'user_id' => $item->user_id, 'clase_id' => $class->id,
+                'tipo' => 'regular', 'estado' => 'reservada',
+            ]);
+        }
         app(CargoService::class)->createForEnrollment($existing, $cycle);
 
         $first = app(CargoService::class)->generateMissingForCycle($cycle);
@@ -336,6 +349,11 @@ class PaymentLedgerTest extends TestCase
                 'pendiente' => '1300.00',
                 'cobrado_en_mes' => '1450.00',
                 'saldo_a_favor_total' => '550.00',
+                // Incluye los cargos de todos los meses, sin los anulados.
+                'meses_con_cargos' => [
+                    ['periodo' => '2026-09', 'cantidad' => 1],
+                    ['periodo' => '2026-10', 'cantidad' => 2],
+                ],
             ]);
     }
 

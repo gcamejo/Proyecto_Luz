@@ -166,11 +166,11 @@ class CycleClassificationTest extends TestCase
 
         foreach ([$yoga, $balance] as $response) {
             $cycle = $response->json('cycles.0');
-            $keys = ['id', 'nombre', 'descripcion', 'fecha_inicio', 'fecha_fin', 'clases_por_semana', 'hay_lugares', 'horarios'];
+            $keys = ['id', 'nombre', 'descripcion', 'fecha_inicio', 'fecha_fin', 'clases_por_semana', 'hay_lugares', 'horarios', 'precio', 'proxima_cuota', 'precio_clase_individual'];
+            $this->assertSame('1000.00', $cycle['precio']);
+            $this->assertSame('500.00', $cycle['precio_clase_individual']);
             if ($response === $balance) {
-                $keys = array_merge($keys, ['precio', 'proxima_cuota', 'precio_clase_individual', 'clases']);
-                $this->assertSame('1000.00', $cycle['precio']);
-                $this->assertSame('500.00', $cycle['precio_clase_individual']);
+                $keys[] = 'clases';
                 $this->assertEqualsCanonicalizing(['id', 'fecha', 'hora_inicio', 'duracion_min', 'disponibles'], array_keys($cycle['clases'][0]));
             }
             $this->assertEqualsCanonicalizing(

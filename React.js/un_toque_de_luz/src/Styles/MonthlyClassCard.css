@@ -1,0 +1,30 @@
+/* Cada página define --card-accent, --card-soft y --card-line. */
+.monthly-card-list { display: grid; max-width: 1120px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; margin: 0 auto; }
+.monthly-card { display: flex; flex-direction: column; min-width: 0; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--card-line); border-top: 4px solid var(--card-accent); border-radius: 8px; background: #fffdf9; box-shadow: 0 6px 20px rgba(40, 36, 32, .06); font-family: 'Trebuchet MS', sans-serif; overflow-wrap: anywhere; }
+.monthly-card p { margin: 0; color: #5c544e; font-size: 14px; line-height: 1.5; }
+.monthly-card-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.monthly-card .monthly-card-eyebrow { color: var(--card-accent); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.monthly-card h3 { margin: 4px 0; font: 400 28px/1.2 Georgia, serif; }
+.monthly-card .monthly-card-description { margin-top: 12px; }
+.monthly-card-badge { padding: 5px 9px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.monthly-card-badge.is-available { color: #315344; background: #e2eee2; }
+.monthly-card-badge.is-full { color: #8b4d36; background: #f5e5dc; }
+.monthly-card-prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+.monthly-card-prices > div { padding: 14px; border-radius: 6px; background: var(--card-soft); }
+.monthly-card-prices dt { color: #5c544e; font-size: 12px; font-weight: 400; }
+.monthly-card-prices dd { margin: 4px 0 0; color: #24211f; font-size: 21px; font-weight: 700; }
+.monthly-card-prices .monthly-card-note { font-size: 12px; font-weight: 400; }
+.monthly-card h4 { margin: 0 0 8px; font: 700 12px 'Trebuchet MS', sans-serif; text-transform: uppercase; }
+.monthly-card-schedules { padding: 0; margin: 0 0 20px; list-style: none; }
+.monthly-card-schedules li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--card-line); font-size: 14px; }
+.monthly-card-schedules strong { text-transform: capitalize; }
+.monthly-card-action { display: flex; min-height: 46px; align-items: center; justify-content: center; gap: 10px; padding: 10px 16px; border-radius: 5px; margin-top: auto; color: #fff; background: var(--card-accent); font-size: 14px; font-weight: 700; text-decoration: none; }
+.monthly-card-action:hover,
+.monthly-card-action:focus-visible { color: #fff; filter: brightness(.85); }
+.monthly-card-action:focus-visible { outline: 3px solid var(--card-accent); outline-offset: 3px; }
+
+@media (max-width: 420px) {
+  .monthly-card-prices { grid-template-columns: minmax(0, 1fr); }
+  .monthly-card-schedules li { grid-template-columns: minmax(0, 1fr) auto; }
+  .monthly-card-schedules .monthly-card-badge { grid-column: 1 / -1; justify-self: start; }
+}

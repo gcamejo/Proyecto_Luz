@@ -1,0 +1,10 @@
+.classes-by-month { display: grid; gap: 12px; margin-bottom: 20px; }
+.classes-months { display: flex; flex-wrap: wrap; gap: 6px; }
+.classes-months button { min-height: 40px; padding: 8px 14px; border: 1px solid #cfd8cc; border-radius: 20px; color: inherit; background: #fff; font-size: 13px; cursor: pointer; }
+.classes-months button[aria-pressed='true'] { border-color: #34493d; color: #fff; background: #34493d; font-weight: 700; }
+.classes-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.classes-slot select { min-height: 40px; padding: 6px 10px; }
+.classes-by-month ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; padding: 0; margin: 0; list-style: none; }
+.classes-by-month ul li { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 10px; min-width: 0; padding: 12px; border: 1px solid #dfe4da; border-radius: 6px; background: #fff; }
+.classes-by-month ul li strong { display: block; text-transform: capitalize; }
+.classes-by-month ul li .booking-button { width: 100%; }

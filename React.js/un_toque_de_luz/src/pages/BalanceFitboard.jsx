@@ -5,13 +5,11 @@ import useSWR from 'swr'
 import fetcher from '../api/fetcher'
 import WhatsAppLink from '../components/WhatsAppLink'
 import { cycleRegistrationFlow } from '../utils/cycleRegistrationFlow'
-import { formatMoney } from '../utils/money'
+import MonthlyClassCard from '../components/MonthlyClassCard'
 import '../Styles/BalanceFitboard.css'
 
 const bookingPath = '/reservarCiclo?tipo=balance_fitboard'
 const registerPath = `/cargarFicha?redirect=${encodeURIComponent(bookingPath)}&volver=${encodeURIComponent('/balance-fitboard')}`
-const dateFormatter = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-const formatDate = date => dateFormatter.format(new Date(`${date}T12:00:00Z`))
 
 const BalanceFitboard = () => {
   const { token } = useSelector(state => state.token)
@@ -39,29 +37,15 @@ const BalanceFitboard = () => {
     <section id='clases-balance' className='balance-classes' aria-labelledby='balance-classes-title'>
       <header className='balance-section-heading'>
         <div><p className='balance-eyebrow'>01 / Encontrá tu espacio</p><h2 id='balance-classes-title'>Clases disponibles</h2></div>
-        <p>Elegí clases mensuales o reservá una clase individual. Las clases publicadas corresponden a Balance Fitboard.</p>
+        <p>Conocé las clases mensuales y sus horarios. Al elegir vas a ver también las clases individuales.</p>
       </header>
       {isLoading && <p className='balance-message' role='status'>Cargando clases...</p>}
       {error && <p className='balance-message balance-error' role='alert'>No se pudieron cargar las clases. Intentá nuevamente más tarde.</p>}
       {!isLoading && !error && cycles.length === 0 && <p className='balance-message'>Todavía no hay clases disponibles. Volvé a consultar pronto.</p>}
-      <div className='balance-cycle-list'>
+      <div className='monthly-card-list'>
         {cycles.map(cycle => {
           const flow = cycleRegistrationFlow(cycle.id, { tipo: 'balance_fitboard', returnPath: '/balance-fitboard' })
-          return <article className='balance-cycle' key={cycle.id}>
-            <header><div><p className='balance-eyebrow'>Clases mensuales / Balance Fitboard</p><h3>{cycle.nombre}</h3></div><span className='balance-availability'>{cycle.hay_lugares ? 'Con lugares' : 'Sin lugares'}</span></header>
-            {cycle.descripcion && <p>{cycle.descripcion}</p>}
-            <div className='balance-prices'>
-              <span>Cuota mensual: <strong>{formatMoney(cycle.precio)}</strong>{cycle.proxima_cuota && ` · desde ${cycle.proxima_cuota.desde.split('-').reverse().join('/')}: ${formatMoney(cycle.proxima_cuota.precio)}`}</span>
-              <span>Clase individual: <strong>{cycle.precio_clase_individual == null ? 'Sin configurar' : formatMoney(cycle.precio_clase_individual)}</strong></span>
-            </div>
-            <ul className='balance-class-list' aria-label={`Clases de ${cycle.nombre}`}>
-              {cycle.clases.map(clase => <li key={clase.id}>
-                <span><strong>{formatDate(clase.fecha)}</strong> · {clase.hora_inicio} · {clase.duracion_min} min</span>
-                <span>{clase.disponibles > 0 ? `${clase.disponibles} lugares` : 'Sin cupo'}</span>
-              </li>)}
-            </ul>
-            <Link className='balance-cycle-link' to={token ? flow.bookingPath : flow.registerPath}>{token ? 'Elegir clases' : 'Registrarme para reservar'} <span aria-hidden='true'>→</span></Link>
-          </article>
+          return <MonthlyClassCard key={cycle.id} cycle={cycle} to={token ? flow.bookingPath : flow.registerPath} actionLabel={token ? 'Elegir clases' : 'Registrarme para reservar'} />
         })}
       </div>
     </section>

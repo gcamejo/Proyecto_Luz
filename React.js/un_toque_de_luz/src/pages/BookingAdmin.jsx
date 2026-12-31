@@ -4,6 +4,7 @@ import useSWR from 'swr'
 import fetcher from '../api/fetcher'
 import { BsCalendar2Week, BsCheck2Circle, BsPlusLg, BsSlashCircle } from 'react-icons/bs'
 import '../Styles/Reservas.css'
+import { formatPeriod } from '../components/payments/shared'
 
 const weekdays = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 const blankSchedule = { dia_semana: '1', hora_inicio: '18:00', duracion_min: '60', nivel: '', profesor: '', cupo: '10', activo: true }
@@ -45,6 +46,12 @@ const BookingAdmin = () => {
   const { data: cycles = [], error: cyclesError, isLoading: cyclesLoading, mutate: refreshCycles } = useSWR('api/booking/admin/cycles', fetcher)
   const { data: classes = [], error: classesError, isLoading: classesLoading, mutate: refreshClasses } = useSWR(['api/booking/admin/classes', classParams], fetchClasses)
   const { data: holidays = [], error: holidaysError, isLoading: holidaysLoading, mutate: refreshHolidays } = useSWR('api/booking/admin/holidays', fetcher)
+  const [classMonth, setClassMonth] = useState('')
+  const classMonths = [...new Set(classes.map(item => item.fecha.slice(0, 7)))].sort()
+  const activeMonth = classMonth === 'todos' || classMonths.includes(classMonth)
+    ? classMonth
+    : classMonths.find(month => month >= monthFromNow(0)) || classMonths[classMonths.length - 1] || 'todos'
+  const visibleClasses = activeMonth === 'todos' ? classes : classes.filter(item => item.fecha.startsWith(activeMonth))
   const loading = schedulesLoading || cyclesLoading || classesLoading || holidaysLoading
   const loadError = schedulesError || cyclesError || classesError || holidaysError
   const displayError = error || (loadError ? requestError(loadError) : '')
@@ -447,8 +454,12 @@ const BookingAdmin = () => {
       </div>
 
       <section className='booking-section booking-classes-section' aria-labelledby='classes-title'>
-        <div className='booking-section-heading'><div><p className='booking-eyebrow'>Operación diaria</p><h2 id='classes-title'>Clases generadas</h2></div><span className='booking-count'>{classes.length} clases</span></div>
+        <div className='booking-section-heading'><div><p className='booking-eyebrow'>Operación diaria</p><h2 id='classes-title'>Clases generadas</h2></div>        <span className='booking-count'>{visibleClasses.length} clases</span></div>
         <div className='booking-class-filters'>
+                  <label>Mes<select value={activeMonth} onChange={event => setClassMonth(event.target.value)}>
+                    <option value='todos'>Todos los meses</option>
+                    {classMonths.map(month => <option value={month} key={month}>{formatPeriod(month)}</option>)}
+                  </select></label>
           <label>Fecha<input type='date' value={classFilters.fecha} onChange={event => setClassFilters(current => ({ ...current, fecha: event.target.value }))} /></label>
           <label>Clases mensuales<select value={classFilters.ciclo_id} onChange={event => setClassFilters(current => ({ ...current, ciclo_id: event.target.value }))}>
             <option value=''>Todas</option>
@@ -458,7 +469,7 @@ const BookingAdmin = () => {
         </div>
         {loading ? <p className='booking-muted'>Cargando agenda...</p> : classes.length === 0 ? <p className='booking-empty'>Generá las clases desde Clases mensuales para gestionarlas acá.</p> : (
           <div className='booking-class-list'>
-            {classes.map(classItem => {
+            {visibleClasses.map(classItem => {
               const available = Math.max(0, classItem.cupo - classItem.ocupados)
               const classReservations = (classItem.reservas || []).filter(reservation => ['reservada', 'asistio', 'falto'].includes(reservation.estado))
               return (

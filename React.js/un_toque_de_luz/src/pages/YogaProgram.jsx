@@ -1,23 +1,26 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
+import React, { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { BsFlower1 } from 'react-icons/bs'
+import { BsClock, BsFlower1 } from 'react-icons/bs'
 import useSWR from 'swr'
 import fetcher from '../api/fetcher'
 import WhatsAppLink from '../components/WhatsAppLink'
+import MonthlyClassCard from '../components/MonthlyClassCard'
 import { yogaPageContent as content } from '../content/yogaPageContent'
 import { cycleRegistrationFlow } from '../utils/cycleRegistrationFlow'
 import '../Styles/YogaProgram.css'
 import '../Styles/TerapiasButton.css'
-
-const dateFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long' })
-const formatDate = value => dateFormatter.format(new Date(`${value}T12:00:00`))
 
 const YogaProgram = () => {
   const { token } = useSelector(state => state.token)
   const { data, error, isLoading } = useSWR('api/public/yoga/cycles', fetcher)
   const cycles = data?.cycles || []
   const actionTarget = token ? '/reservarCiclo' : '/cargarFicha?redirect=%2FreservarCiclo'
+  const { hash, key } = useLocation()
+
+  useEffect(() => {
+    if (hash === '#horarios') document.getElementById('horarios')?.scrollIntoView({ behavior: 'smooth' })
+  }, [hash, key])
 
   return (
     <div className="yoga-program">
@@ -30,6 +33,7 @@ const YogaProgram = () => {
             <Link className="yoga-program-button yoga-program-button-primary" to={actionTarget}>
               {token ? content.primaryActionBooking : content.primaryActionRegister}
             </Link>
+            <Link className="yoga-program-button yoga-program-button-schedule" to="#horarios"><BsClock aria-hidden="true" />Ver horarios</Link>
             <WhatsAppLink
               className="yoga-program-whatsapp"
               activityName="Yoga"
@@ -65,7 +69,7 @@ const YogaProgram = () => {
         </div>
       </section>
 
-      <section className="yoga-program-cycles" aria-labelledby="yoga-cycles-title">
+      <section id="horarios" className="yoga-program-cycles" aria-labelledby="yoga-cycles-title">
         <header className="yoga-program-cycles-heading">
           <div>
             <p className="yoga-program-section-eyebrow">{content.cyclesEyebrow}</p>
@@ -82,41 +86,11 @@ const YogaProgram = () => {
           </div>
         )}
 
-        <div className="yoga-program-cycle-list">
-          {cycles.map(cycle => (
-            <article className="yoga-cycle" key={cycle.id}>
-              <header className="yoga-cycle-heading">
-                <div>
-                  <h3>{cycle.nombre}</h3>
-                  <p>{content.cycleDates.replace('{start}', formatDate(cycle.fecha_inicio)).replace('{end}', formatDate(cycle.fecha_fin))}</p>
-                </div>
-                <span className={`yoga-cycle-availability${cycle.hay_lugares ? ' is-available' : ' is-full'}`}>
-                  {cycle.hay_lugares ? content.available : content.full}
-                </span>
-              </header>
-              {cycle.descripcion && <p>{cycle.descripcion}</p>}
-              <p className="yoga-cycle-frequency">{content.classesPerWeek.replace('{count}', cycle.clases_por_semana)}</p>
-              <h4>{content.scheduleLabel}</h4>
-              <ul className="yoga-cycle-schedules" aria-label={content.schedulesLabel}>
-                {cycle.horarios.map((schedule, index) => (
-                  <li key={`${schedule.dia}-${schedule.hora_inicio}-${index}`}>
-                    <span>{schedule.dia}</span>
-                    <time>{schedule.hora_inicio}</time>
-                    <span>{content.duration.replace('{minutes}', schedule.duracion_min)}</span>
-                    <span className={`yoga-cycle-slot${schedule.hay_lugares ? ' is-available' : ' is-full'}`}>
-                      {schedule.hay_lugares ? content.available : content.full}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <footer className="yoga-cycle-footer">
-                <p>{content.bookingPrompt}</p>
-                <Link className="yoga-program-cycle-link" to={token ? cycleRegistrationFlow(cycle.id).bookingPath : cycleRegistrationFlow(cycle.id).registerPath}>
-                  {token ? content.primaryActionBooking : content.cycleAction}
-                </Link>
-              </footer>
-            </article>
-          ))}
+        <div className="monthly-card-list">
+          {cycles.map(cycle => {
+            const flow = cycleRegistrationFlow(cycle.id)
+            return <MonthlyClassCard key={cycle.id} cycle={cycle} to={token ? flow.bookingPath : flow.registerPath} actionLabel={token ? 'Elegir clases' : 'Registrarme para reservar'} />
+          })}
         </div>
       </section>
 

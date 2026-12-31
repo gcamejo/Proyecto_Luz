@@ -5,7 +5,9 @@ import useSWR from 'swr'
 import fetcher from '../api/fetcher'
 import { filtrarCiclosPorTipo, prioritizeCycle } from '../utils/cycleRegistrationFlow'
 import { BsCalendar2Week, BsClock, BsPeople } from 'react-icons/bs'
+import ClassesByMonth, { formatDay } from '../components/ClassesByMonth'
 import '../Styles/Reservas.css'
+import '../Styles/ClassesByMonth.css'
 
 const weekdays = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
 const requestError = error => {
@@ -192,11 +194,13 @@ const BookingStudent = () => {
                 </div>
                 <div className='booking-individual-classes'>
                   {cycle.clases?.length ? (
-                    <ul>
-                      {cycle.clases.map(classItem => (
-                        <li key={classItem.id}>
+                    <ClassesByMonth
+                      classes={cycle.clases}
+                      label={`Clases individuales de ${cycle.nombre}`}
+                      renderClass={classItem => (
+                        <>
                           <div>
-                            <strong>{formatClassDate(classItem.fecha)} · {classItem.hora_inicio.slice(0, 5)}</strong>
+                            <strong>{formatDay(classItem.fecha)} · {classItem.hora_inicio.slice(0, 5)}</strong>
                             <span>{classItem.duracion_min} min · {classItem.nivel || 'Todos los niveles'} · {classItem.disponibles} lugares disponibles</span>
                           </div>
                           <button
@@ -207,9 +211,9 @@ const BookingStudent = () => {
                           >
                             {savingClass === classItem.id ? 'Reservando...' : classItem.reservada_por_usuario > 0 ? 'Ya reservada' : classItem.disponibles <= 0 ? 'Sin cupo' : 'Reservar esta clase'}
                           </button>
-                        </li>
-                      ))}
-                    </ul>
+                        </>
+                      )}
+                    />
                   ) : <p className='booking-muted'>No hay clases futuras disponibles.</p>}
                 </div>
               </article>

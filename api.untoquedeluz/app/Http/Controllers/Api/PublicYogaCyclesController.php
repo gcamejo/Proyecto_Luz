@@ -75,12 +75,12 @@ class PublicYogaCyclesController extends Controller
                             }),
                         ];
                     })->values(),
+                    'precio' => $cycle->cuotaActual(),
+                    'proxima_cuota' => $cycle->proximaCuota(),
+                    'precio_clase_individual' => $cycle->precio_clase_individual,
                 ];
 
                 if ($tipo === Ciclo::TIPO_BALANCE_FITBOARD) {
-                    $data['precio'] = $cycle->cuotaActual();
-                    $data['proxima_cuota'] = $cycle->proximaCuota();
-                    $data['precio_clase_individual'] = $cycle->precio_clase_individual;
                     $data['clases'] = $classes->map(function ($class) {
                         return [
                             'id' => $class->id,

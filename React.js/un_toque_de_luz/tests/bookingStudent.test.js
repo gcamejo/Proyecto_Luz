@@ -53,6 +53,11 @@ test('cycle and individual bookings appear in separate sections with their own p
     assert.match(individualSection, /Reservar esta clase/)
     assert.doesNotMatch(individualSection, /Inscribirme por mes/)
 
+    const twoMonths = render([{ ...cycle, clases: [...cycle.clases, { ...cycle.clases[0], id: 8, fecha: '2026-11-05' }] }])
+    assert.match(twoMonths, /aria-pressed="true">Octubre[^<]*2026<\/button>/)
+    assert.match(twoMonths, /aria-pressed="false">Noviembre[^<]*2026<\/button>/)
+    assert.equal(twoMonths.match(/>Reservar esta clase<\/button>/g).length, 1)
+
     const unpriced = render([{ ...cycle, precio_clase_individual: null }])
     assert.match(unpriced, /Precio no disponible/)
     assert.match(unpriced, /<button[^>]*disabled=""[^>]*>Reservar esta clase<\/button>/)

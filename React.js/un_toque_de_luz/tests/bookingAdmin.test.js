@@ -15,6 +15,7 @@ test('generated classes show their cycle type and name, including archived cycle
     const classes = [
       { ...classItem, ciclo: { nombre: cycle.nombre, tipo: cycle.tipo } },
       { ...classItem, id: 2, ciclo: { nombre: 'Ciclo archivado', tipo: 'balance_fitboard' } },
+      { ...classItem, id: 3, fecha: '2020-01-10', ciclo: { nombre: 'Ciclo de otro mes', tipo: 'yoga' } },
     ]
     const fallback = {
       'api/booking/admin/schedules': [],
@@ -28,6 +29,8 @@ test('generated classes show their cycle type and name, including archived cycle
     assert.match(html, /Yoga · Mañana · 60 min/)
     assert.match(html, /Balance Fitboard · Ciclo archivado · 60 min/)
     assert.match(html, /<option value="1">Yoga · Mañana<\/option>/)
+    assert.match(html, /<option value="2020-01">/)
+    assert.doesNotMatch(html, /Ciclo de otro mes/)
     assert.match(html, /Lunes 11:30/)
     assert.match(html, /<button[^>]*>Cambiar horario<\/button>/)
     assert.match(html, /<button[^>]*>Ampliar período<\/button>/)

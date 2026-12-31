@@ -21,6 +21,9 @@
 .yoga-inicio-intro { max-width: 475px; margin: 24px 0 30px; font: 17px/1.7 'Trebuchet MS', sans-serif; }
 .yoga-inicio-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 22px; border-radius: 3px; color: #fffdf5; background: #385b45; font: 700 14px 'Trebuchet MS', sans-serif; text-decoration: none; }
 .yoga-inicio-button:hover { color: #fff; background: #263f30; }
+.yoga-inicio-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.yoga-inicio-button-secondary { gap: 9px; border: 2px solid #fffdf5; color: #263630; background: #fffdf5; }
+.yoga-inicio-button-secondary:hover { border-color: #d3ead7; color: #263630; background: #d3ead7; }
 .yoga-inicio a:focus-visible { outline: 3px solid #ad5f3f; outline-offset: 4px; }
 .yoga-inicio-hero a:focus-visible { outline-color: #fffdf5; }
 

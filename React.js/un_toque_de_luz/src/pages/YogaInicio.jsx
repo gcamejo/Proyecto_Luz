@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { BsFlower1 } from 'react-icons/bs'
+import { BsClock, BsFlower1 } from 'react-icons/bs'
 import '../Styles/YogaInicio.css'
 import '../Styles/TerapiasButton.css'
 
@@ -27,7 +27,10 @@ const YogaInicio = () => {
           <p className="yoga-inicio-eyebrow">Bienestar · encuentros · luz</p>
           <h1>Un toque de Luz para volver a vos.</h1>
           <p className="yoga-inicio-intro">Un espacio para respirar, moverte y hacer una pausa.</p>
-          <Link className="yoga-inicio-button" to="/comenzar-yoga">Quiero comenzar yoga</Link>
+          <div className="yoga-inicio-actions">
+            <Link className="yoga-inicio-button" to="/comenzar-yoga">Quiero comenzar yoga</Link>
+            <Link className="yoga-inicio-button yoga-inicio-button-secondary" to="/comenzar-yoga#horarios"><BsClock aria-hidden="true" />Ver horarios</Link>
+          </div>
         </div>
       </section>
 
